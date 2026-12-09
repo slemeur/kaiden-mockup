@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Sandboxes</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
+.left { padding: 22px 24px 28px 32px; min-width: 0; }
+.ph { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .ph h1 { font-size: 24px; letter-spacing: -.01em; } .ph .btn { margin-left: auto; text-decoration: none; }
+.bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.tab { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); border: 1px solid transparent; }
+.tab b { color: var(--kd-text-muted); font-weight: 600; } .tab .d { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.tab.on { background: var(--kd-bg-card); border-color: var(--kd-border); color: var(--kd-text-primary); }
+.search { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; width: 150px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.search input { flex: 1; background: none; border: 0; outline: 0; color: var(--kd-text-primary); font: inherit; font-size: 12px; min-width: 0; } .search svg.i { width: 13px; color: var(--kd-text-muted); }
+.tbl { border: 1px solid var(--kd-border); border-radius: 12px; background: var(--kd-bg-card); overflow: hidden; }
+.gh { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--kd-text-muted); background: var(--kd-bg-subtle); border-bottom: 1px solid var(--kd-border); }
+.gh .d { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.hd { display: grid; grid-template-columns: minmax(150px, 1.25fr) 128px minmax(140px, 1.3fr) 96px; gap: 14px; align-items: center; height: 32px; padding: 0 12px 0 14px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); border-bottom: 1px solid var(--kd-border); }
+.r { display: grid; grid-template-columns: minmax(150px, 1.25fr) 128px minmax(140px, 1.3fr) 96px; gap: 14px; align-items: center; height: 54px; padding: 0 12px 0 11px; border-bottom: 1px solid var(--kd-border); border-left: 3px solid transparent; cursor: pointer; }
+.r:last-child { border-bottom: 0; } .r:hover { background: color-mix(in srgb, var(--kd-accent) 5%, transparent); }
+.r.on { background: color-mix(in srgb, var(--kd-accent) 9%, transparent); border-left-color: var(--kd-accent); }
+.nm { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.st { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; } .st.pulse { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+.nm b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+small { display: block; color: var(--kd-text-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; } .tp .scope { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 18px; }
+.tp small.up { color: var(--kd-accent); } .tp small.ch { color: #fbbf24; }
+.ag { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--kd-text-secondary); }
+.ag img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; flex: none; }
+.ag span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qa { display: flex; gap: 2px; justify-content: flex-end; }
+.qa button, .qa a { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: var(--kd-text-muted); border: 1px solid transparent; }
+.qa svg.i { width: 15px; height: 15px; }
+.r:hover .qa button, .r:hover .qa a, .r.on .qa button, .r.on .qa a { color: var(--kd-text-secondary); }
+.qa button:hover, .qa a:hover { background: var(--kd-surface-2); border-color: var(--kd-border); color: var(--kd-accent) !important; }
+.qa .stop:hover { color: var(--danger) !important; }
+.gsw { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--kd-text-muted); margin-left: 8px; }
+.gsw .seg { display: flex; padding: 2px; border-radius: 7px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.gsw .seg button { height: 24px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--kd-text-secondary); } .gsw .seg button.on { background: var(--kd-accent); color: var(--kd-on-accent); }
+.ph2 { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; background: var(--kd-bg-subtle); border-bottom: 1px solid var(--kd-border); }
+.ph2 .pi { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--sc-repo) 14%, transparent); color: var(--sc-repo); flex: none; } .ph2 .pi svg.i { width: 14px; }
+.ph2 b { font-size: 13px; font-family: var(--mono); } .ph2 .meta { display: flex; gap: 10px; font-size: 11.5px; color: var(--kd-text-muted); margin-left: 4px; }
+.ph2 .meta span { display: inline-flex; align-items: center; gap: 5px; } .ph2 .meta .d { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.ph2 a { margin-left: auto; text-decoration: none; }
+.tp .scope svg.i { vertical-align: -1px; margin-right: 4px; }
+.dr { display: flex; color: var(--kd-accent); flex: none; } .dr.ch { color: #fbbf24; } .dr svg.i { width: 13px; }
+.act { min-width: 0; font-size: 12px; color: var(--kd-text-secondary); } .act span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act.need span { color: #fbbf24; font-weight: 600; } .act .wt { font-style: normal; color: #fbbf24; }
+.act .dn { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); font-size: 10.5px; } .act .dn svg.i { width: 10px; height: 10px; }
+.ag .acp { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); margin-left: 4px; }
+.card.dnc b { display: flex; align-items: center; gap: 6px; } .card.dnc b svg.i { width: 13px; height: 13px; color: var(--kd-text-muted); } .card .dnl { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--kd-border); font-size: 11.5px; }
+
+.right { border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.pv-h { padding: 20px 20px 16px; border-bottom: 1px solid var(--kd-border); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.pv-h h2 { font-size: 18px; margin: 10px 0 2px; } .pv-h p { color: var(--kd-text-secondary); font-size: 12px; }
+.pv-a { display: flex; gap: 8px; margin-top: 14px; } .pv-a a { text-decoration: none; } .pv-a .grow { flex: 1; justify-content: center; }
+.pv-b { flex: 1; padding: 14px 20px; }
+.card { padding: 12px 14px; margin-bottom: 12px; font-size: 12px; } .card.warn { border-color: #fbbf24; background: #2a2008; } .card.err { border-color: var(--danger); }
+.card b { display: block; font-size: 13px; margin-bottom: 3px; } .card p { color: var(--kd-text-secondary); margin-bottom: 10px; } .card .row { display: flex; gap: 6px; } .card a { text-decoration: none; }
+.lbl { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); font-weight: 700; margin: 4px 0 8px; }
+.tline { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); margin-bottom: 8px; font-size: 12px; }
+.tline .x { margin-left: auto; color: var(--kd-accent); font-weight: 600; font-size: 11.5px; text-decoration: none; white-space: nowrap; } .tline .x.ch { color: #fbbf24; }
+.more { display: block; text-align: center; padding: 10px; color: var(--kd-accent); font-size: 12px; font-weight: 600; text-decoration: none; }
+.pv-h { position: relative; z-index: 5; } .pv-top { display: flex; align-items: center; gap: 8px; } .dd a { display: block; }
+.pv-top .up { font-size: 11.5px; color: var(--kd-text-muted); }
+.pv-top .life { margin-left: auto; display: flex; gap: 4px; position: relative; }
+.lb { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); border: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.lb svg.i { width: 12px; height: 12px; } .lb:hover { color: var(--kd-text-primary); border-color: var(--kd-accent-dim); } .lb.stop:hover { color: var(--danger); border-color: var(--danger); }
+.split { flex: 1; display: flex; position: relative; }
+.split .btn { border-radius: 8px 0 0 8px; flex: 1; justify-content: center; }
+.split .caret { flex: none; width: 38px; justify-content: center; border-radius: 0 8px 8px 0; padding: 0; border-left: 1px solid rgba(13, 27, 46, .35); }
+.split .caret svg.i { width: 13px; }
+.dd { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; background: #0c1626; border: 1px solid var(--kd-accent-dim); border-radius: 10px; padding: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
+.dd.dr-right { left: auto; right: 0; width: 210px; }
+.dd h6 { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--kd-text-muted); padding: 4px 8px; font-weight: 700; }
+.dd button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; text-align: left; color: var(--kd-text-primary); }
+.dd button:hover { background: var(--kd-bg-card); } .dd button svg.i { width: 14px; color: var(--kd-text-muted); }
+.dd button small { margin-left: auto; color: var(--kd-text-muted); font-size: 11px; } .dd button .ck { margin-left: auto; color: var(--kd-accent); display: flex; }
+.dd button.danger { color: var(--danger); } .dd hr { border: 0; border-top: 1px solid var(--kd-border); margin: 4px 2px; }
+.tool-ic { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 9px; font-weight: 800; background: var(--kd-surface-2); color: var(--kd-text-secondary); flex: none; }
+.agentb { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); margin-bottom: 16px; }
+.agentb img { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+.agentb .t { flex: 1; min-width: 0; } .agentb b { display: block; font-size: 13.5px; }
+.agentb .m { font-size: 12px; color: var(--kd-text-secondary); margin-top: 3px; line-height: 1.5; } .agentb .m svg.i { width: 12px; height: 12px; color: var(--kd-text-muted); vertical-align: -2px; margin-right: 5px; }
+.agentb .m .mono { font-size: 11.5px; } .agentb .via { color: var(--kd-text-muted); }
+.pstart { margin: 2px 0 20px; } .ps-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .ps-h b { font-size: 13.5px; } .ps-h span { font-size: 12px; color: var(--kd-text-muted); }
+.ps-h a { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--kd-text-secondary); text-decoration: none; } .ps-h a:hover { color: var(--kd-accent); } .ps-h a svg.i { width: 12px; height: 12px; }
+.ps-row { display: flex; gap: 8px; } .ps-row .cfg { flex: 1 1 0; min-width: 0; max-width: 280px; } .ps-row .cfg.first { max-width: none; } .ps-row .cfg.add { flex: 0 0 132px; }
+.cfg { position: relative; min-height: 112px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); transition: border-color .15s, transform .15s, box-shadow .15s; }
+.cfg:not(.busy):not(.add):hover { border-color: var(--kd-accent); transform: translateY(-1px); box-shadow: 0 0 0 1px var(--kd-accent); }
+.cf-main { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 11px; text-align: left; }
+.cf-top { display: flex; align-items: center; gap: 9px; } .cf-top img { width: 24px; height: 24px; border-radius: 6px; } .cf-top b { font-size: 14.5px; flex: 1; }
+.cf-play { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--kd-accent); color: var(--kd-on-accent); opacity: .0; transform: scale(.85); transition: all .15s; } .cfg:hover .cf-play { opacity: 1; transform: none; } .cf-play svg.i { width: 11px; height: 11px; margin-left: 1px; }
+.cf-line .scope { font-size: 11px; } .cf-meta { font-size: 11.5px; color: var(--kd-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cf-meta.dim { color: var(--kd-text-muted); font-size: 11px; }
+.cf-more { position: absolute; right: 8px; bottom: 8px; width: 22px; height: 22px; border-radius: 6px; color: var(--kd-text-muted); opacity: 0; } .cfg:hover .cf-more { opacity: 1; } .cf-more:hover { background: var(--kd-bg); color: var(--kd-text-primary); }
+.cfg.busy { padding: 12px; display: flex; flex-direction: column; gap: 8px; border-color: var(--kd-accent-dim); }
+.cfg.busy .cf-top b { font-size: 13px; } .cf-st { font-size: 12px; color: var(--kd-text-secondary); display: flex; align-items: center; gap: 6px; } .cf-st svg.i { width: 13px; height: 13px; color: #4ade80; }
+.cf-bar { height: 4px; border-radius: 4px; background: var(--kd-bg); overflow: hidden; } .cf-bar i { display: block; height: 100%; background: var(--kd-accent); transition: width .45s ease; } .cfg.ok .cf-bar i { background: #4ade80; }
+.cfg.ok { border-color: color-mix(in srgb, #4ade80 55%, transparent); } .cf-go { display: flex; gap: 6px; } .cf-go .btn { text-decoration: none; }
+.cfg.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-style: dashed; color: var(--kd-text-secondary); text-decoration: none; text-align: center; padding: 10px; } .cfg.add:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); }
+.cfg.add svg.i { width: 16px; height: 16px; color: var(--kd-accent); } .cfg.add b { font-size: 13px; } .cfg.add small { font-size: 11px; color: var(--kd-text-muted); white-space: normal; line-height: 1.35; }
+.cfg.first { flex: 1; display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-style: dashed; } .cfg.first .t { flex: 1; } .cfg.first b { font-size: 14px; } .cfg.first p { font-size: 12.5px; color: var(--kd-text-secondary); margin-top: 3px; } .cfg.first .btn { text-decoration: none; }
+.ptabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid var(--kd-border); }
+.ptabs button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--kd-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ptabs button svg.i { width: 14px; height: 14px; color: var(--kd-text-muted); } .ptabs button b { font-size: 11px; font-weight: 600; color: var(--kd-text-muted); padding: 1px 6px; border-radius: 999px; background: var(--kd-bg-card); }
+.ptabs button.on { color: var(--kd-text-primary); border-bottom-color: var(--kd-accent); } .ptabs button.on svg.i { color: var(--kd-accent); }
+.pt-note { font-size: 12.5px; color: var(--kd-text-muted); margin: 0 0 6px; }
+.pt-g { display: flex; align-items: center; gap: 7px; padding: 14px 2px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--kd-text-muted); } .pt-g svg.i { width: 12px; height: 12px; } .pt-g span { margin-left: 2px; font-weight: 600; }
+.pt-r { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 120px auto; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.pt-r:hover { border-color: var(--kd-accent-dim); } .pt-r .si { color: var(--sc); display: flex; } .pt-r .si svg.i { width: 15px; height: 15px; }
+.pt-r .tx b { display: flex; align-items: center; gap: 8px; font-size: 13px; } .pt-r .tx b em { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--kd-accent); }
+.pt-r .tx small { display: block; font-size: 12px; color: var(--kd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-r .meta { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--kd-text-muted); } .pt-r .meta svg.i { width: 11px; height: 11px; margin-left: 7px; } .pt-r .meta svg.i:first-child { margin-left: 0; } .pt-r .meta .lk { color: var(--sc-org); display: inline-flex; align-items: center; gap: 3px; }
+.pt-r .use { font-size: 11.5px; color: var(--kd-text-secondary); display: flex; flex-direction: column; gap: 2px; } .pt-r .use .dim { color: var(--kd-text-muted); } .pt-r .use .cf { display: inline-flex; align-items: center; gap: 4px; color: var(--kd-accent); } .pt-r .use .cf svg.i { width: 10px; height: 10px; }
+.pt-r .acts { display: flex; align-items: center; gap: 6px; } .pt-r .acts .btn { text-decoration: none; } .pt-r .acts .btn svg.i { width: 11px; height: 11px; } .pt-r .btn.ghost { background: transparent; }
+.pt-r .ib { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--kd-text-muted); } .pt-r .ib:hover { background: var(--kd-bg); color: var(--kd-text-primary); } .pt-r .ib svg.i { width: 13px; height: 13px; transform: rotate(-90deg); }
+.pt-new { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 12px; border-radius: 11px; border: 1px dashed var(--kd-border); color: var(--kd-text-secondary); font-size: 12.5px; text-decoration: none; } .pt-new:hover { border-color: var(--kd-accent-dim); color: var(--kd-accent); } .pt-new svg.i { width: 13px; height: 13px; }
+.pv-empty { margin: 60px 20px; text-align: center; color: var(--kd-text-muted); font-size: 12.5px; } .pv-empty svg.i { width: 28px; height: 28px; color: var(--kd-accent-dim); } .pv-empty b { display: block; color: var(--kd-text-primary); font-size: 14px; margin: 10px 0 6px; }
+.psub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--kd-text-muted); font-family: var(--mono); } .psub svg.i { width: 12px; height: 12px; } .psub .sep { margin: 0 4px; }
+.agentb .lk { color: var(--sc-org); display: flex; } .agentb .lk svg.i { width: 12px; color: inherit; }
+
+/* compact project page (Dec 3) */
+.pj-id { display: flex; align-items: baseline; gap: 14px; min-width: 0; } .pj-id h1 { font-size: 20px !important; } .pj-id .psub { margin-top: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pstart { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.ps-l { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--kd-text-muted); margin-right: 4px; }
+.cp { position: relative; display: inline-flex; align-items: center; height: 32px; border-radius: 9px; border: 1px solid var(--kd-border); background: var(--kd-bg); overflow: hidden; transition: border-color .15s; }
+.cp:hover { border-color: var(--kd-accent); }
+.cp .go { display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 0 8px 0 7px; color: var(--kd-text-primary); }
+.cp img { width: 18px; height: 18px; border-radius: 5px; } .cp b { font-size: 13px; font-weight: 600; }
+.cp .pl { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--kd-accent) 16%, transparent); color: var(--kd-accent); } .cp .pl svg.i { width: 9px; height: 9px; margin-left: 1px; }
+.cp .go:hover .pl { background: var(--kd-accent); color: var(--kd-on-accent); }
+.cp .ed { width: 0; height: 100%; overflow: hidden; color: var(--kd-text-muted); border-left: 1px solid transparent; transition: width .15s; } .cp:hover .ed { width: 22px; border-left-color: var(--kd-border); } .cp .ed:hover { color: var(--kd-text-primary); background: var(--kd-bg-card); }
+.cp.add { gap: 5px; padding: 0 10px; border-style: dashed; color: var(--kd-text-secondary); font-size: 12.5px; text-decoration: none; background: transparent; } .cp.add svg.i { width: 12px; height: 12px; color: var(--kd-accent); }
+.cp.busy { gap: 8px; padding: 0 10px 0 7px; border-color: var(--kd-accent-dim); } .cp.busy .m { font-size: 12px; color: var(--kd-text-secondary); max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ps-one { white-space: nowrap; }
+.cp.busy .cpb { display: block; top: auto; position: absolute; left: 0; bottom: 0; height: 2px; background: var(--kd-accent); transition: width .45s ease; }
+.cp.ok { border-color: color-mix(in srgb, #4ade80 55%, transparent); } .cp.ok .cpb { background: #4ade80; } .cp.ok .m { color: #4ade80; }
+.cp.ok a { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--kd-accent); text-decoration: none; } .cp.ok a svg.i { width: 11px; height: 11px; }
+.pstart .sp { flex: 1; } .ps-one { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--kd-text-secondary); text-decoration: none; } .ps-one:hover { color: var(--kd-accent); } .ps-one svg.i { width: 12px; height: 12px; }
+.ps-first { font-size: 12.5px; color: var(--kd-text-secondary); margin-right: 6px; }
+.ptabs { margin-bottom: 10px; }
+
+.pj-id { flex: 1; min-width: 0; } .pj-id h1 { white-space: nowrap; }
+.hs { flex: none; position: relative; } .hs .split { position: relative; } .hs .btn { text-decoration: none; }
+.hsi { width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,.85); padding: 1px; }
+.hs .hsm { right: 0; left: auto; min-width: 320px; } .hs .hsm button, .hs .hsm a { white-space: nowrap; } .hs .hsm small { display: block; margin-left: 0; }
+.hs .hsm button, .hs .hsm a { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--kd-text-primary); text-decoration: none; text-align: left; } .hs .hsm button:hover, .hs .hsm a:hover { background: color-mix(in srgb, var(--kd-accent) 12%, transparent); } .hs .hsm a svg.i { width: 13px; height: 13px; color: var(--kd-accent); } .hs .hsm button small, .hs .hsm a small { margin-left: auto; font-size: 11px; color: var(--kd-text-muted); }
+
+/* project templates tab (D-44) */
+.tfn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .seg2 { flex: none; } .tf { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; } .tfn { font-size: 12px; color: var(--kd-text-muted); } .tfn .mono { font-size: 11.5px; }
+.seg2 { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.seg2 button { white-space: nowrap; height: 26px; padding: 0 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--kd-text-secondary); } .seg2 button span { font-weight: 500; color: var(--kd-text-muted); margin-left: 3px; }
+.seg2 button.on { background: color-mix(in srgb, var(--kd-accent) 16%, transparent); color: var(--kd-text-primary); }
+.tfa { white-space: nowrap; flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--kd-accent); text-decoration: none; } .tfa svg.i { width: 12px; height: 12px; }
+.tl2 { border: 1px solid var(--kd-border); border-radius: 12px; overflow: hidden; background: var(--kd-bg-card); }
+.tr2 { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--kd-border); min-height: 56px; } .tr2:first-child { border-top: 0; } .tr2:hover, .tr2.ctx { background: color-mix(in srgb, var(--kd-accent) 5%, transparent); }
+.tr2 .dt2 { width: 8px; height: 8px; border-radius: 50%; background: var(--sc); flex: none; }
+.tr2 .tx { flex: 1; min-width: 0; } .tr2 b { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+.tr2 b em { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--kd-accent); } .tr2 b i { font-style: normal; font-size: 11px; font-weight: 500; color: var(--kd-text-muted); }
+.tr2 small { display: block; font-size: 12px; color: var(--kd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.tr2 .us { font-size: 12px; color: var(--kd-text-muted); white-space: nowrap; }
+.tr2 .ha { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity .12s; } .tr2:hover .ha, .tr2.ctx .ha { opacity: 1; } .tr2 .ha .btn { text-decoration: none; } .tr2 .ha svg.i { width: 11px; height: 11px; }
+.ib2 { width: 28px; height: 28px; border-radius: 7px; color: var(--kd-text-muted); } .ib2:hover { background: var(--kd-bg); color: var(--kd-text-primary); }
+.te2 { padding: 28px; text-align: center; } .te2 b { font-size: 14px; } .te2 p { font-size: 12.5px; color: var(--kd-text-muted); margin: 4px 0 12px; } .te2 .btn { text-decoration: none; }
+
+.tr2 { cursor: pointer; } .tr2.on { background: color-mix(in srgb, var(--kd-accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--kd-accent); }
+.dflt { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--kd-accent); margin-left: 8px; }
+.tpm { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 12px; color: var(--kd-text-secondary); } .tpm span { display: flex; align-items: center; gap: 7px; } .tpm svg.i { width: 12px; height: 12px; color: var(--kd-text-muted); }
+.kvp { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 13px; margin-top: 6px; } .kvp small { font-size: 11px; color: var(--kd-text-muted); }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="left scroll">
+      <div class="ph" id="ph"></div>
+      <div class="bar" id="bar"></div>
+      <div class="tbl" id="rows"></div>
+      <div id="ptpl"></div>
+    </div>
+    <aside class="right"><div class="pv-h" id="pvh"></div><div class="pv-b scroll" id="pvb"></div></aside>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script src="assets/views.js"></script>
+<script>
+const PQ = new URLSearchParams(location.search), PROJ = PQ.get('project'), PREPO = PROJ === 'none' ? '' : PROJ;
+const PINFO = PROJ ? KD.projectInfo(PREPO) : null;
+const PNAME = PROJ ? (PREPO ? PREPO.split('/')[1] : 'No project') : null;
+KD.mount(PROJ ? 'P' : 'S', PROJ ? PNAME : PQ.get('f') === 'need' ? 'Waiting' : 'All sandboxes', 'st');
+const I = KD.icon, $ = s => document.querySelector(s), ST = KD_ST, SB = PROJ ? KD_SB.filter(s => s.repo === PREPO) : KD_SB;
+let filter = PQ.get('f') === 'need' ? 'need' : 'all', q = '', sel = ((SB.find(s => s.st === 'need' && PQ.get('f') === 'need') || SB[0]) || {}).n, group = 'status';
+try { group = localStorage.getItem('kd-sb-group') || 'status'; } catch (e) { /* storage unavailable */ }
+if (PROJ) group = 'status';
+$('#ph').innerHTML = PROJ
+  ? `<div class="pj-id"><h1>${PNAME}</h1><p class="psub">${!PREPO ? `${I('box')}Sandboxes started without a folder or repository` : PINFO && PINFO.kind === 'git' ? `${I('branch')}${PINFO.url.replace(/^https:\/\//, '')}<span class="sep">·</span>cloned inside each sandbox` : PINFO && PINFO.kind === 'empty' ? `${I('folder')}${PINFO.path}<span class="sep">·</span>new, no remote yet` : `${I('folder')}${PINFO ? PINFO.path : '~/Dev/' + PREPO}<span class="sep">·</span>${I('branch')}github.com/${PREPO}`}</p></div>`
+  : `<h1>${filter === 'need' ? 'Waiting' : 'Sandboxes'}</h1>${filter === 'need' ? '<p class="psub" style="font-family:inherit">Agents that asked you something. Only known for sessions connected through ACP.</p>' : ''}<a class="btn primary" href="st-new-sandbox.html">+ New sandbox</a>`;
+/* the project page is where regular users start: their saved configs, one click each, then the sandboxes */
+const CFG = PROJ ? (KD_CFG[PREPO] || []) : [];
+const agImg = n => `assets/agents/${n.toLowerCase().replace(/ /g, '-')}.png`;
+const short = PREPO ? PREPO.split('/')[1] : 'scratch';
+const starting = {};
+/* project header: one split button (D-43). Main part repeats the last config; the arrow lists the others. */
+const lastCfgKey = 'kd-lastcfg-' + (PREPO || 'none');
+const lastCfg = () => { let v = null; try { v = localStorage.getItem(lastCfgKey); } catch (e) { /* ignore */ } return CFG.find(c => c.id === v) || CFG[0]; };
+let startMenu = false;
+function drawStart() {
+  if (!PROJ) return;
+  const enc = PREPO ? encodeURIComponent(PREPO) : 'none', L = lastCfg();
+  const tip = c => { const t = KD.byId(c.t); return `${t.name} · ${c.agent} · ${c.router ? 'router ' + c.router : c.model} · ${c.branch}`; };
+  const html = `<div class="hs" id="pstart">${L
+      ? `<div class="split"><button class="btn primary" data-run="${L.id}" title="${tip(L)}"><img src="${agImg(L.agent)}" alt="" class="hsi">Start ${KD_CFG_LABEL(L)}</button><button class="btn primary caret" data-sm="1" title="Start from another sandbox template">${I('chev')}</button>
+        ${startMenu ? `<div class="dd hsm"><h6>Start in ${PNAME}</h6>${CFG.map(c => `<button data-run="${c.id}" title="${tip(c)}"><img src="${agImg(c.agent)}" alt="" class="hsi">${KD_CFG_LABEL(c)}<small>${c.agent} · last used ${c.last}</small>${c.id === L.id ? `<span class="ck">${I('check')}</span>` : ''}</button>`).join('')}
+          <hr><a href="st-new-sandbox.html?repo=${enc}">${I('plus')}New sandbox…</a></div>` : ''}</div>`
+      : `<a class="btn primary" href="st-new-sandbox.html?repo=${enc}&save=1" style="text-decoration:none">${I('play')}Set up and start</a>`}</div>`;
+  const el = $('#pstart'); if (el) el.outerHTML = html; else $('#ph').insertAdjacentHTML('beforeend', html);
+  document.querySelectorAll('#pstart [data-run]').forEach(b => b.onclick = e => { e.stopPropagation(); startMenu = false; try { localStorage.setItem(lastCfgKey, b.dataset.run); } catch (x) { /* ignore */ } drawStart(); run(b.dataset.run); });
+  document.querySelectorAll('#pstart [data-sm]').forEach(b => b.onclick = e => { e.stopPropagation(); startMenu = !startMenu; drawStart(); });
+}
+document.addEventListener('click', () => { if (startMenu) { startMenu = false; drawStart(); } });
+let failedOnce = {};
+function run(id, choice) {
+  const c = choice || CFG.find(x => x.id === id); id = c.id;
+  const _ = 0, n = KD_SB.filter(s => s.repo === PREPO && s.n.startsWith(short + '-' + c.name)).length + 1, name = `${short}-${c.name}-${n}`, t = KD.byId(c.t);
+  const br = c.branch === 'new branch from main' ? `kaiden/${c.name}-${n}` : 'main', model = c.router ? 'router ' + c.router : c.model;
+  const img = (t.equip.find(e => e.k === 'Image') || { v: 'kaiden/base' }).v;
+  const steps = [
+    ['Preparing the image', img, 900, [`pull ${img}`, 'image ready (cached layers: 11/12)']],
+    ['Creating the workspace', PREPO ? `${br} from main` : '~/workspace', 600, PREPO ? [`git worktree add ${br}`, `mounted ~/Dev/${PREPO} → /workspace`] : ['created /workspace']],
+    ['Applying the boundary', 'files, network', 600, ['landlock: 1 writable, 1 read-only', 'network policy: ' + (t.net || []).length + ' hosts allowed']],
+    ['Connecting credentials', ((t.creds || []).map(x => x.name).concat(id === 'release' ? ['npm-publish'] : [])).join(', ') || 'none', 500, (t.creds || []).map(x => `credential ${x.name} → ${x.where || 'gateway'}`)],
+    ['Checking Acme rules', 'rules v12', 400, ['company rules v12: ok']],
+    [`Starting ${c.agent}`, model, 800, [`exec ${c.agent.toLowerCase().split(' ')[0]} (${model})`]]];
+  /* demo: the release config fails once on a missing secret */
+  const fail = id === 'release' && !failedOnce[id] ? { at: 3, title: 'The secret npm-publish is not in your vault', msg: 'The <span class="mono">payments-api · release</span> template needs a credential named <span class="mono">npm-publish</span> for <span class="mono">artifactory.acme.dev</span>. Add it to your Secret Vault, or map it to an existing secret, then retry.', log: ['error: credential "npm-publish" not found in Secret Vault', 'sandbox not started; nothing was created on artifactory.acme.dev'], fix: 'Add to vault…', fixMsg: 'Secret Vault: added <b>npm-publish</b>. Retry to continue.' } : null;
+  if (fail) failedOnce[id] = 1;
+  KD.startSandbox({ name, sub: `${PREPO || 'No project'} · ${br} · ${t.name} · ${c.agent}, ${model}`, agentImg: agImg(c.agent), steps, fail, open: 'st-sandbox.html?n=' + name, editHref: `st-new-sandbox.html?repo=${PREPO ? encodeURIComponent(PREPO) : 'none'}&t=${c.t}&save=1`,
+    onDone: () => {
+      const sb = { n: name, repo: PREPO, generic: PREPO ? 0 : 1, br, t: c.t, v: 1, agent: c.agent, st: 'run', act: 'Ready · waiting for your first prompt', when: 'now', up: 'just now' };
+      if (c.router) sb.router = c.router; else sb.model = [c.model, 'Acme Vertex AI'];
+      KD_SB.unshift(sb); if (SB !== KD_SB) SB.unshift(sb); sel = name;
+      drawTabs(); drawBar(); drawRows(); drawPanel(); KD.sidebarRedraw && KD.sidebarRedraw();
+    } });
+}
+/* agent icons are the ones Kaiden's agent extensions ship (extensions/<agent>/icon*.png) */
+const agent = n => `<div class="ag" title="Agent"><img src="assets/agents/${n.toLowerCase().replace(/ /g, '-')}.png" alt=""><span>${n}</span></div>`;
+const agentOf = s => agent(s.agent).replace('</span></div>', `</span>${s.acp ? '<i class="acp" title="Connected through ACP: Kaiden knows when the agent waits for you">ACP</i>' : ''}</div>`);
+
+function drawBar() {
+  const isRun = s => s.st === 'run' || s.st === 'need';
+  const c = k => SB.filter(s => k === 'all' || (k === 'run' ? isRun(s) : s.st === k)).length;
+  $('#bar').innerHTML = `<button class="tab ${filter === 'all' ? 'on' : ''}" data-f="all">All <b>${c('all')}</b></button>`
+    + ['run', 'stop'].concat(filter === 'need' ? ['need'] : []).filter(k => c(k) || filter === k).map(k => `<button class="tab ${filter === k ? 'on' : ''}" data-f="${k}" style="--c:${ST[k][1]}"><span class="d"></span>${ST[k][0]} <b>${c(k)}</b></button>`).join('')
+    + (PROJ ? '' : `<span class="gsw" title="Group the list"><span class="seg"><button class="${group === 'status' ? 'on' : ''}" data-g="status">Status</button><button class="${group === 'project' ? 'on' : ''}" data-g="project">Project</button></span></span>`)
+    + `<div class="search">${I('sliders')}<input id="q" placeholder="Search" value="${q}"></div>`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawBar(); drawRows(); });
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { group = b.dataset.g; try { localStorage.setItem('kd-sb-group', group); } catch (e) { /* ignore */ } drawBar(); drawRows(); });
+  $('#q').oninput = e => { q = e.target.value; drawRows(); };
+}
+function row(s) {
+  const c = ST[s.st], live = s.st === 'need' || s.st === 'run';
+  const sub = s.generic ? 'No project · scratch workspace' : group === 'project' || PROJ ? s.br : `${s.repo} · ${s.br}`;
+  return `<div class="r ${sel === s.n ? 'on' : ''}" data-n="${s.n}">
+    <div class="nm"><span class="st ${s.st === 'need' ? 'pulse' : ''}" style="--c:${c[1]}" title="${c[0]}"></span><div style="min-width:0"><b>${s.n}</b><small>${sub}</small></div></div>
+    ${agentOf(s)}
+    <div class="act ${s.st === 'need' ? 'need' : ''}"><span>${s.act}</span><small>${s.st === 'need' ? '<em class="wt">Waiting for you · ACP</em> ' : ''}${s.when}${s.denied ? ` <span class="dn" title="Requests the sandbox denied. The agent continues; nothing is waiting.">${I('ban')}${s.denied.length} denied</span>` : ''}</small></div>
+    <div class="qa">${live ? `<button data-q="open" title="Open terminal">${I('term')}</button><button class="stop" data-q="stop" title="Stop">${I('stop')}</button>` : `<button data-q="start" title="Start">${I('play')}</button><span style="width:30px"></span>`}<a data-q="clone" href="st-new-sandbox.html?t=${s.t}&repo=${s.repo ? encodeURIComponent(s.repo) : 'none'}&from=${s.n}" title="Clone: new sandbox with the same project, template and changes">${I('copy')}</a></div></div>`;
+}
+function drawRows() {
+  const ql = q.toLowerCase();
+  const list = SB.filter(s => (filter === 'all' || (filter === 'run' ? s.st !== 'stop' : s.st === filter)) && (!ql || [s.n, s.repo, s.br, s.agent, KD.byId(s.t).name].join(' ').toLowerCase().includes(ql)));
+  let h = `<div class="hd"><span>Sandbox</span><span>Agent</span><span>Activity</span><span style="text-align:right">Actions</span></div>`;
+  if (group === 'status') {
+    ['run', 'stop'].forEach(k => { const g = list.filter(s => k === 'run' ? s.st !== 'stop' : s.st === k).sort((a, b) => (b.st === 'need') - (a.st === 'need')); if (!g.length) return;
+      h += `<div class="gh" style="--c:${ST[k][1]}"><span class="d"></span>${ST[k][0]} · ${g.length}</div>` + g.map(row).join(''); });
+  } else {
+    const order = ['need', 'run', 'stop'];
+    [...new Set(SB.map(s => s.repo))].forEach(rp => { const g = list.filter(s => s.repo === rp).sort((a, b) => order.indexOf(a.st) - order.indexOf(b.st)); if (!g.length) return;
+      const cnt = ['run', 'stop'].map(k => [k, g.filter(s => k === 'run' ? s.st !== 'stop' : s.st === k).length]).filter(x => x[1]);
+      h += `<div class="ph2"><span class="pi">${I(rp ? 'folder' : 'box')}</span><b>${rp || 'No project'}</b><span class="meta">${cnt.map(([k, n]) => `<span style="--c:${ST[k][1]}"><span class="d"></span>${n} ${ST[k][0].toLowerCase()}</span>`).join('')}</span><a class="btn sm" href="st-new-sandbox.html?repo=${rp ? encodeURIComponent(rp) : 'none'}">+ New sandbox here</a></div>` + g.map(row).join(''); });
+  }
+  $('#rows').innerHTML = list.length ? h : `<div style="padding:36px;text-align:center" class="muted">${SB.length ? 'No sandbox matches.' : 'No sandbox yet. Start the first one from the card above.'}</div>`;
+  document.querySelectorAll('.r').forEach(el => { el.onclick = e => { if (e.target.closest('[data-q]')) return; sel = el.dataset.n; drawRows(); drawPanel(); }; el.ondblclick = e => { if (!e.target.closest('[data-q]')) location.href = 'st-sandbox.html?n=' + el.dataset.n; }; el.title = 'Double-click to open · right-click for actions'; el.oncontextmenu = e => { e.preventDefault(); sel = el.dataset.n; drawRows(); drawPanel(); KD.sandboxMenu(e, el.dataset.n); }; });
+  document.querySelectorAll('button[data-q]').forEach(b => b.onclick = e => { e.stopPropagation(); const n = b.closest('.r').dataset.n;
+    if (b.dataset.q === 'open') { location.href = 'st-sandbox.html?n=' + n; return; }
+    KD.toast(b.dataset.q === 'open' ? `Opening a terminal in <b>${n}</b>` : b.dataset.q === 'stop' ? `Stopping <b>${n}</b> — its files and settings are kept` : `Starting <b>${n}</b>`); });
+}
+const TOOLS = [['kaiden', 'Kaiden terminal', 'term'], ['vscode', 'VS Code', 'VS'], ['orca', 'Orca', 'OR'], ['herdr', 'HerdR', 'HR']];
+let openWith = 'kaiden', menu = null;
+try { openWith = localStorage.getItem('kd-open-with') || 'kaiden'; } catch (e) { /* storage unavailable */ }
+const tIcon = t => t[2] === 'term' ? I('term') : `<span class="tool-ic">${t[2]}</span>`;
+let selT = null;
+function drawPanel() {
+  if (PROJ && ptab === 'tpl' && selT) return drawTplPanel();
+  if (!SB.find(x => x.n === sel)) { $('#pvh').innerHTML = ''; $('#pvb').innerHTML = `<div class="pv-empty">${I('shield')}<b>No sandbox in ${PNAME || 'this view'} yet</b><p>Start one from the card on the left. Its agent, what it is doing and how it is configured will show here.</p></div>`; return; }
+  const s = SB.find(x => x.n === sel), t = KD.byId(s.t), r = KD_B(s), c = ST[s.st], live = s.st === 'need' || s.st === 'run';
+  const url = 'st-sandbox.html?n=' + s.n, ow = TOOLS.find(x => x[0] === openWith);
+  $('#pvh').innerHTML = `<div class="pv-top"><span class="pill" style="--c:${c[1]}"><span class="d"></span>${c[0]}</span><span class="up">${s.up ? 'up ' + s.up : s.when}</span>
+      <span class="life">${live ? `<button class="lb stop" data-l="stop" title="Stop the sandbox. Files and settings are kept.">${I('stop')}Stop</button>` : `<button class="lb" data-l="start">${I('play')}Start</button>`}<button class="lb" data-m="more" title="More">⋯</button>
+      ${menu === 'more' ? `<div class="dd dr-right"><button data-x="Restart">${I('play')}Restart</button><a href="st-new-sandbox.html?t=${s.t}&repo=${s.repo ? encodeURIComponent(s.repo) : 'none'}&from=${s.n}" style="text-decoration:none"><button>${I('copy')}Clone</button></a><a href="#" data-newtpl="1" data-sb="${s.n}" data-project="${s.repo || ''}" style="text-decoration:none"><button>${I('layers')}Save as template…</button></a><hr><button class="danger" data-x="Delete">${I('x')}Delete sandbox…</button></div>` : ''}</span></div>
+    <h2>${s.n}</h2><p>${s.generic ? 'No project · scratch workspace' : s.repo + ' · ' + s.br}</p>
+    <div class="pv-a"><div class="split"><a class="btn primary" href="${url}" style="text-decoration:none">${I('term')}Open</a><button class="btn primary caret" data-m="open" title="Open with…">${I('chev')}</button>
+      ${menu === 'open' ? `<div class="dd"><h6>Open with</h6>${TOOLS.slice(1).map(x => `<button data-ow="${x[0]}">${tIcon(x)}${x[1]}${x[0] === openWith ? '<small>last used</small>' : ''}</button>`).join('')}<hr><button data-ow="kaiden">${I('term')}Pop out the terminal</button><button data-x="Tools">${I('gear')}Manage tools…<small>Settings</small></button></div>` : ''}</div>
+</div>`;
+  const agentImg = `assets/agents/${s.agent.toLowerCase().replace(/ /g, '-')}.png`;
+  $('#pvb').innerHTML =
+    (s.st === 'need' ? `<div class="card warn"><b>Waiting for you</b><p>${s.act.replace(/^Asks: /, '')}</p><p class="muted" style="font-size:11px">Reported by ${s.agent} through ACP.</p><div class="row"><a class="btn sm primary" href="${url}">${I('term')}Answer in the terminal</a></div></div>` : '')
+    + (s.denied ? `<div class="card dnc"><b>${I('ban')}${s.denied.length} denied request${s.denied.length > 1 ? 's' : ''}</b><p>The sandbox blocked these; the agent kept going without them.</p>${s.denied.map(d => `<div class="dnl"><span class="mono">${d.host}</span><span class="muted">${d.by}${d.during ? ' · ' + d.during : ''} · ${d.when}</span></div>`).join('')}<div class="row"><a class="btn sm" href="${url}#network">Review in Network</a></div></div>` : '')
+    + `<div class="lbl">Agent</div><div class="agentb"><img src="${agentImg}" alt=""><div class="t"><b>${s.agent}</b>`
+    + (s.router ? `<div class="m">${I('sliders')}Semantic router <span class="mono">${s.router}</span> <span class="via">· picks the model per request</span></div>`
+               : `<div class="m">${I('layers')}${s.model[0]} <span class="via">· via ${s.model[1]}</span></div>`)
+    + `</div><span class="lk" title="Company rule: models through Acme Vertex AI only">${I('lock')}</span></div>`
+    + `<div id="bview"></div>`
+    + `<div class="lbl" style="margin-top:16px">Template</div><div class="tline">${KD.scopeChip(t.scope, t.name)}<span class="muted">v${s.v}</span>${s.latest ? `<a class="x" href="${url}#template">Update to v${s.latest}</a>` : s.changes ? `<a class="x ch" href="st-editor.html?from=sandbox">${s.changes} changes to save</a>` : `<span class="x" style="color:var(--kd-text-muted);font-weight:400">in sync</span>`}</div>
+       <a class="more" href="${url}">Open the sandbox →</a>`;
+  KD.boundaryView($('#bview'), r, { agent: s.agent, short: (s.repo || '').split('/')[1] });
+  document.querySelectorAll('#pvh [data-m]').forEach(b => b.onclick = e => { e.stopPropagation(); menu = menu === b.dataset.m ? null : b.dataset.m; drawPanel(); });
+  document.querySelectorAll('#pvh [data-ow]').forEach(b => b.onclick = e => { e.stopPropagation(); openWith = b.dataset.ow; try { localStorage.setItem('kd-open-with', openWith); } catch (x) { /* ignore */ } menu = null; drawPanel(); KD.toast(`Opening <b>${s.n}</b> in ${TOOLS.find(x => x[0] === openWith)[1]} — it becomes the default for this button`); });
+  document.querySelectorAll('#pvh [data-open]').forEach(b => b.onclick = () => KD.toast(`Opening <b>${s.n}</b> in ${ow[1]}`));
+  document.querySelectorAll('#pvh [data-l]').forEach(b => b.onclick = () => KD.toast(b.dataset.l === 'stop' ? `Stopping <b>${s.n}</b> — its files and settings are kept` : `Starting <b>${s.n}</b>`));
+  document.querySelectorAll('#pvh [data-x]').forEach(b => b.onclick = e => { e.stopPropagation(); menu = null; drawPanel(); KD.toast(b.dataset.x === 'Tools' ? 'Settings → Tools: add Orca, HerdR or any tool that can attach to a sandbox' : b.dataset.x + ' — confirmation would follow'); });
+}
+document.addEventListener('click', () => { if (menu) { menu = null; drawPanel(); } });
+/* project page: Sandboxes | Sandbox templates tabs */
+let ptab = location.hash === '#templates' ? 'tpl' : 'sb';
+const DEF0 = { 'acme/payments-api': 'repo-dev', 'acme/billing-ui': 'user-node', 'acme/ledger': 'org-data', 'acme/auth': 'org-backend', 'acme/docs-site': 'builtin-locked', '': 'builtin-scratch' };
+const DEF = new Proxy(DEF0, { get: (o, k) => KD.offered(KD.byId(o[k])) ? o[k] : (k ? 'builtin-node' : 'builtin-scratch') });
+const projTpls = () => KD.templates.filter(t => t.id !== 'none' && KD.offered(t) && (PREPO ? !t.noProject && (t.scope !== 'repo' || PREPO === 'acme/payments-api') : t.scope !== 'repo'))
+  .sort((a, b) => (b.id === DEF[PREPO]) - (a.id === DEF[PREPO]));
+function drawTabs() {
+  if (!PROJ) return;
+  const n = SB.length, tl = projTpls();
+  const html = `<div class="ptabs" id="ptabs"><button class="${ptab === 'sb' ? 'on' : ''}" data-pt="sb">${I('shield')}Sandboxes <b>${n}</b></button><button class="${ptab === 'tpl' ? 'on' : ''}" data-pt="tpl">${I('layers')}Sandbox templates <b>${tl.filter(t => t.scope !== 'user').length}</b></button></div>`;
+  const el = $('#ptabs'); if (el) el.outerHTML = html; else $('#bar').insertAdjacentHTML('beforebegin', html);
+  document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ptab = b.dataset.pt; history.replaceState(null, '', location.search + (ptab === 'tpl' ? '#templates' : '')); drawTabs(); drawPanel(); });
+  $('#bar').style.display = $('#rows').style.display = ptab === 'sb' ? '' : 'none';
+  $('#ptpl').style.display = ptab === 'tpl' ? '' : 'none';
+  if (ptab === 'tpl') drawProjTpls(tl);
+}
+/* project templates tab (D-44): two filters, one line per template, actions on hover */
+let ptf = null;
+/* right panel: preview of the selected template's settings (D-45) */
+function drawTplPanel() {
+  const t = KD.byId(selT), r = KD.resolve(selT), enc = PREPO ? encodeURIComponent(PREPO) : 'none', isDef = selT === DEF[PREPO];
+  const here = KD_SB.filter(x => x.repo === PREPO && x.t === selT), cfgs = CFG.filter(c => c.t === selT);
+  const where = { repo: PREPO === 'acme/payments-api' ? `.kaiden/templates/${t.name.split(' · ').pop()}.json` : 'this repository', org: 'Acme company templates', builtin: 'built into Kaiden', user: 'your templates' }[t.scope];
+  const ag = t.agent ? `${t.agent}${t.model ? ' · ' + t.model : ''}` : 'Your choice when starting';
+  $('#pvh').innerHTML = `<div class="pv-top">${KD.scopeChip(t.scope)}${isDef ? '<span class="dflt">Default for this project</span>' : ''}</div>
+    <h2 style="margin-top:8px">${t.name}</h2><p class="muted" style="font-size:12.5px;margin-top:3px">${t.desc}</p>
+    <div class="tpm"><span>${I('folder')}${where}</span><span>${I('shield')}${here.length ? here.length + ' sandbox' + (here.length > 1 ? 'es' : '') + ' here' : 'Not used here yet'}</span>${cfgs.length ? `<span>${I('play')}config${cfgs.length > 1 ? 's' : ''} ${cfgs.map(c => '<b>' + c.name + '</b>').join(', ')}</span>` : ''}</div>
+    <div class="pv-a" style="margin-top:12px"><a class="btn primary" href="st-new-sandbox.html?repo=${enc}&t=${selT}" style="text-decoration:none;flex:1;justify-content:center">${I('play')}Start sandbox</a><a class="btn" href="st-editor.html?from=${t.scope === 'repo' ? 'template' : 'extend'}&t=${selT}" style="text-decoration:none">${t.scope === 'repo' ? 'Edit' : 'Duplicate'}</a><button class="btn" data-tm="${selT}" style="padding:0 10px">⋯</button></div>`;
+  $('#pvb').innerHTML = `<div class="lbl">Agent</div><div class="kvp" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${ag}</span>${t.agent ? '' : '<small>Picked when you start, or saved in a config</small>'}</div>
+    ${(t.params || []).length ? `<div class="lbl" style="margin-top:14px">Asks for</div>${t.params.map(p => `<div class="kvp"><span>${p.label}</span><small>${p.def ? 'default ' + p.def : 'required'}</small></div>`).join('')}` : ''}
+    <div class="lbl" style="margin-top:14px">What the sandbox gets</div>` + KD.accordion(r, { path: p => p === 'payments-api/' ? 'the project folder' : p });
+  $('#pvh').querySelectorAll('[data-tm]').forEach(b => b.onclick = e => { e.stopPropagation(); const row = document.querySelector(`.tr2 [data-tm="${selT}"]`); if (row) row.click(); });
+}
+
+function drawProjTpls(tl) {
+  const enc = PREPO ? encodeURIComponent(PREPO) : 'none';
+  const own = tl.filter(t => t.scope === 'repo'), inh = tl.filter(t => t.scope === 'org' || t.scope === 'builtin');
+  if (!ptf) ptf = own.length ? 'project' : 'inherited';
+  const rows = ptf === 'project' ? own : inh;
+  const src = { org: 'Acme', builtin: 'Built-in' };
+  const row = t => { const here = KD_SB.filter(x => x.repo === PREPO && x.t === t.id).length, isDef = t.id === DEF[PREPO];
+    return `<div class="tr2 sc-${t.scope}" data-tr="${t.id}"><span class="dt2"></span>
+      <div class="tx"><b>${t.name}${isDef ? '<em>Default</em>' : ''}${src[t.scope] ? `<i>${src[t.scope]}</i>` : ''}</b><small>${t.desc}</small></div>
+      <span class="us">${here ? `${here} sandbox${here > 1 ? 'es' : ''}` : ''}</span>
+      <span class="ha"><a class="btn sm" href="st-new-sandbox.html?repo=${enc}&t=${t.id}">${I('play')}Start</a><button class="ib2" data-tm="${t.id}" title="More">⋯</button></span></div>`; };
+  $('#ptpl').innerHTML = `<div class="tf"><div class="seg2"><button class="${ptf === 'project' ? 'on' : ''}" data-tf="project">This project <span>${own.length}</span></button><button class="${ptf === 'inherited' ? 'on' : ''}" data-tf="inherited" title="Templates that come from outside this project: ${KD.ent() ? 'Acme company templates and ' : ''}Kaiden's built-in starters">Inherited <span>${inh.length}</span></button></div>
+      <span class="tfn">${ptf === 'project' ? (PREPO === 'acme/payments-api' ? 'Defined in <span class="mono">.kaiden/templates</span>, shared with everyone on the repository' : 'Defined in this repository') : (KD.ent() ? 'From Acme and built into Kaiden, available to every project' : 'Built into Kaiden, available to every project')}</span>
+      ${ptf === 'project' ? `<a class="tfa" href="#" data-newtpl="1" data-project="${PROJ}">${I('plus')}New template</a>` : ''}</div>
+    <div class="tl2">${rows.map(row).join('') || (ptf === 'project'
+      ? `<div class="te2"><b>No templates in ${PNAME} yet</b><p>Templates defined here are shared with everyone who works on the repository.</p><a class="btn sm primary" href="#" data-newtpl="1" data-project="${PROJ}">${I('plus')}Create one from ${PNAME}’s files</a></div>`
+      : '<div class="te2"><p>Nothing inherited.</p></div>')}</div>`;
+  document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { ptf = b.dataset.tf; drawProjTpls(tl); });
+  document.querySelectorAll('[data-tm]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.tm, t = KD.byId(id), hasCfg = CFG.some(c => c.t === id);
+    const r = b.getBoundingClientRect(); KD.ctx({ clientX: r.right - 230, clientY: r.bottom + 4, currentTarget: b.closest('.tr2') }, [
+      { i: 'eye', l: 'Open template', href: 'st-editor.html?from=template&t=' + id },
+      { i: 'check', l: id === DEF[PREPO] ? 'Default for this project' : 'Set as default for this project', off: id === DEF[PREPO], a: () => KD.toast(`<b>${t.name}</b> is now the default for ${PNAME}`) },
+      { i: 'play', l: hasCfg ? 'Already on the Start button' : 'Add to the Start button…', off: hasCfg, href: `st-new-sandbox.html?repo=${enc}&t=${id}&save=1` },
+      { i: 'copy', l: 'Duplicate into this project…', off: t.scope === 'repo', href: 'st-editor.html?from=template&t=' + id }]); });
+  document.querySelectorAll('.tr2').forEach(r => { r.oncontextmenu = e => { e.preventDefault(); r.querySelector('[data-tm]').click(); };
+    r.onclick = e => { if (e.target.closest('a, button')) return; selT = r.dataset.tr; drawProjTpls(tl); drawPanel(); }; });
+  if (!rows.find(t => t.id === selT)) { selT = (rows.find(t => t.id === DEF[PREPO]) || rows[0] || {}).id || null; }
+  document.querySelectorAll('.tr2').forEach(r => r.classList.toggle('on', r.dataset.tr === selT));
+  drawPanel();
+}
+drawStart(); drawTabs(); drawBar(); drawRows(); drawPanel();
+const RP = KD.rightPanel(PROJ ? 'project' : 'sandboxes', '.page', 'the sandbox panel');
+if (PQ.get('added')) setTimeout(() => KD.toast(`Added <b>${PNAME}</b> to your projects`), 200);
+if (PROJ && PQ.get('start') && CFG.find(c => c.id === PQ.get('start'))) setTimeout(() => run(PQ.get('start')), 250);
+</script>
+</body>
+</html>

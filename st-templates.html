@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Sandbox Templates</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
+.left { padding: 22px 24px 28px 32px; min-width: 0; }
+.ph { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .ph h1 { font-size: 24px; letter-spacing: -.01em; } .ph .btn { margin-left: auto; }
+.sug { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px; border: 1px solid color-mix(in srgb, var(--sc-repo) 40%, transparent); background: color-mix(in srgb, var(--sc-repo) 7%, var(--kd-bg-card)); }
+.sug .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--sc-repo) 18%, transparent); color: var(--sc-repo); flex: none; }
+.sug b { font-size: 14px; } .sug small { display: block; color: var(--kd-text-secondary); font-size: 12px; } .sug .btn { margin-left: auto; text-decoration: none; }
+.bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.tab { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); border: 1px solid transparent; }
+.tab svg.i { width: 12px; color: var(--sc, currentColor); } .tab b { color: var(--kd-text-muted); font-weight: 600; }
+.tab.on { background: var(--kd-bg-card); border-color: var(--kd-border); color: var(--kd-text-primary); }
+.search { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; width: 200px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.search input { flex: 1; background: none; border: 0; outline: 0; color: var(--kd-text-primary); font: inherit; font-size: 12px; min-width: 0; } .search svg.i { width: 13px; color: var(--kd-text-muted); }
+.tbl { border: 1px solid var(--kd-border); border-radius: 12px; background: var(--kd-bg-card); overflow: hidden; }
+.hd, .r { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(160px, 1.6fr) 60px; gap: 12px; align-items: center; padding: 0 14px; }
+.hd { height: 32px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); background: var(--kd-bg-subtle); border-bottom: 1px solid var(--kd-border); }
+.r { height: 44px; border-bottom: 1px solid var(--kd-border); cursor: pointer; border-left: 3px solid transparent; padding-left: 11px; }
+.r:last-child { border-bottom: 0; } .r:hover { background: color-mix(in srgb, var(--kd-accent) 5%, transparent); }
+.r.on { background: color-mix(in srgb, var(--kd-accent) 9%, transparent); border-left-color: var(--kd-accent); }
+.nm { display: flex; align-items: center; gap: 9px; min-width: 0; } .nm .si { color: var(--sc); display: flex; flex: none; } .nm .si svg.i { width: 14px; }
+.nm b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--kd-surface-2); color: var(--kd-text-secondary); flex: none; } .badge.d { background: var(--kd-accent); color: var(--kd-on-accent); }
+.pu { color: var(--kd-text-secondary); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asks { display: flex; gap: 4px; overflow: hidden; } .ask { font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: var(--kd-bg); border: 1px solid var(--kd-border); color: var(--kd-text-secondary); white-space: nowrap; }
+.bd { display: flex; gap: 9px; color: var(--kd-text-secondary); font-size: 12px; } .bd span { display: inline-flex; align-items: center; gap: 3px; } .bd svg.i { width: 12px; color: var(--kd-text-muted); } .bd .w { color: #ffd08a; } .bd .lk { color: var(--sc-org); } .bd .lk svg.i { color: inherit; }
+.use { font-size: 12px; color: var(--kd-text-secondary); text-align: right; } .use.z { color: var(--kd-text-muted); }
+.empty { padding: 36px; text-align: center; color: var(--kd-text-muted); }
+
+.right { border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.pv-h { padding: 20px 20px 14px; border-bottom: 1px solid var(--kd-border); }
+.pv-h h2 { font-size: 18px; margin: 8px 0 4px; } .pv-h p { color: var(--kd-text-secondary); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 11px; color: var(--kd-text-muted); } .facts b { color: var(--kd-text-secondary); font-weight: 600; }
+.pv-b { flex: 1; padding: 14px 20px; }
+.sec { margin-bottom: 14px; } .sec h6 { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); margin-bottom: 6px; display: flex; gap: 6px; align-items: center; } .sec h6 svg.i { width: 12px; } .sec h6 .tag { margin-left: auto; letter-spacing: .03em; }
+.it { display: flex; align-items: center; gap: 7px; font-size: 12px; padding: 2px 0; } .it .mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--kd-text-primary); } .it small { color: var(--kd-text-muted); font-size: 11px; white-space: nowrap; }
+.it.clip .mono { text-decoration: line-through; opacity: .5; } .why { font-size: 11px; color: var(--sc-org); padding: 0 0 3px 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; } .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 5px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); font-size: 11px; } .chip i { font-style: normal; color: var(--kd-text-muted); }
+.pv-f { padding: 14px 20px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); display: flex; gap: 8px; } .pv-f a { text-decoration: none; } .pv-f .primary { flex: 1; justify-content: center; }
+
+.veil { position: fixed; inset: 30px 0 26px 80px; background: rgba(5, 10, 18, .72); display: none; align-items: center; justify-content: center; z-index: 30; } .veil.on { display: flex; }
+.dlg { width: 760px; max-width: 92%; background: var(--kd-bg-subtle); border: 1px solid var(--kd-border); border-radius: 16px; padding: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.dlg h2 { font-size: 19px; margin: 4px 0; } .dlg > p { color: var(--kd-text-secondary); margin-bottom: 16px; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.door { display: flex; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-decoration: none; color: inherit; position: relative; } .door:hover { border-color: var(--kd-accent); }
+.door.rec { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 8%, var(--kd-bg-card)); }
+.door .di { width: 38px; height: 38px; border-radius: 10px; background: var(--kd-bg); border: 1px solid var(--kd-border); display: grid; place-items: center; color: var(--kd-accent); flex: none; }
+.door b { display: block; font-size: 14px; margin-bottom: 2px; } .door span { color: var(--kd-text-secondary); font-size: 12px; } .door small { display: block; margin-top: 6px; color: var(--kd-text-muted); font-size: 11px; }
+.door .badge { position: absolute; top: 10px; right: 10px; color: var(--kd-on-accent); font-size: 10px; }
+.dlg-f { display: flex; align-items: center; margin-top: 16px; color: var(--kd-text-muted); font-size: 11px; } .dlg-f .btn { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="left scroll">
+      <div class="ph"><h1>Sandbox templates</h1><span class="muted" id="count"></span><button class="btn primary" id="new">+ New sandbox template</button></div>
+      <div class="sug" id="sug"></div>
+      <div class="bar" id="bar"></div>
+      <div class="tbl"><div class="hd"><span>Template</span><span>For</span><span style="text-align:right">In use</span></div><div id="rows"></div></div>
+    </div>
+    <aside class="right"><div class="pv-h" id="pvh"></div><div class="pv-b scroll" id="pvb"></div><div class="pv-f" id="pvf"></div></aside>
+  </div>
+</div></div>
+<div class="veil" id="veil"><div class="dlg" id="dlg"></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script>
+KD.mount('T', 'All templates', 'st');
+const I = KD.icon, $ = s => document.querySelector(s);
+/* the shared scenario + extra rows to show the list at a realistic size */
+const USE = { 'repo-dev': 2, 'repo-docs': 1, 'repo-release': 1, 'user-node': 1, 'user-spike': 1, 'org-backend': 4, 'org-data': 3, 'builtin-locked': 1 };
+const EXTRA = [
+  { id: 'x1', like: 'user-node', scope: 'user', name: 'billing-ui', desc: 'Converted from your project.', bound: '~/Dev/acme/billing-ui', use: 1 },
+  { id: 'x2', like: 'builtin-locked', scope: 'user', name: 'docs-site', desc: 'Converted from your project.', bound: '~/Dev/acme/docs-site', use: 1 },
+  { id: 'x3', like: 'org-backend', scope: 'org', name: 'Acme · Frontend app', desc: 'React apps with the design-system registry.', use: 6 },
+  { id: 'x4', like: 'org-backend', scope: 'org', name: 'Acme · Infrastructure', desc: 'Terraform plans, read-only cloud access.', use: 2 },
+  { id: 'x5', like: 'org-data', scope: 'org', name: 'Acme · ML training', desc: 'GPU, model registry and datasets.', use: 0 },
+  { id: 'x6', like: 'org-backend', scope: 'org', name: 'Acme · Mobile', desc: 'Android and iOS build toolchains.', use: 0 },
+  { id: 'x7', like: 'builtin-node', scope: 'builtin', name: 'Python', desc: 'Python toolchain with PyPI.', use: 0 },
+  { id: 'x8', like: 'builtin-node', scope: 'builtin', name: 'Go', desc: 'Go toolchain with the module proxy.', use: 0 },
+  { id: 'x9', like: 'builtin-node', scope: 'builtin', name: 'Rust', desc: 'Rust toolchain with crates.io.', use: 0 },
+  { id: 'x10', like: 'builtin-locked', scope: 'builtin', name: 'Review only', desc: 'Read the code and comment, no changes.', use: 0 }
+];
+const ALL = KD.templates.filter(KD.offered).map(t => Object.assign({ like: t.id, use: USE[t.id] || 0 }, t)).concat(EXTRA.filter(KD.offered));
+const order = { repo: 0, user: 1, org: 2, builtin: 3 };
+ALL.sort((a, b) => order[a.scope] - order[b.scope]);
+let tab = 'all', q = '', sel = 'repo-dev';
+const TABS = [['all', 'All'], ['repo', 'Project templates'], ['user', 'Yours'], ['org', 'Acme'], ['builtin', 'Starters']].filter(x => x[0] !== 'org' || KD.ent());
+
+function drawTop() {
+  $('#count').textContent = `${ALL.length} available`;
+  const d = ALL.find(t => t.isDefault);
+  /* D-66: this list is not tied to a project, so nothing here says "this repository" or suggests for one */
+  $('#sug').style.display = 'none';
+  $('#bar').innerHTML = TABS.map(([k, l]) => `<button class="tab ${k !== 'all' ? 'sc-' + k : ''} ${tab === k ? 'on' : ''}" data-tab="${k}">${k !== 'all' ? I(KD.SCOPES[k].icon) : ''}${l} <b>${ALL.filter(t => k === 'all' || t.scope === k).length}</b></button>`).join('')
+    + `<div class="search">${I('sliders')}<input id="q" placeholder="Search name, purpose, host…" value="${q}"></div>`;
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; drawTop(); drawRows(); });
+  $('#q').oninput = e => { q = e.target.value; drawRows(); };
+}
+function drawRows() {
+  const ql = q.toLowerCase();
+  const list = ALL.filter(t => (tab === 'all' || t.scope === tab) && (!ql || (t.name + ' ' + t.desc + ' ' + KD.resolve(t.like).net.map(n => n.host).join(' ')).toLowerCase().includes(ql)));
+  $('#rows').innerHTML = list.map(t => { const r = KD.resolve(t.like), c = r.count, asks = t.bound ? [] : ['folder'].concat((KD.byId(t.like).params || []).filter(() => t.id === t.like).map(p => p.name));
+    return `<div class="r ${sel === t.id ? 'on' : ''}" data-id="${t.id}">
+      <div class="nm sc-${t.scope}"><span class="si" title="${KD.SCOPES[t.scope].label}">${I(KD.SCOPES[t.scope].icon)}</span><b>${t.name}</b>${t.isDefault ? `<span class="badge d" title="Default template of the ${t.name.split(' · ')[0]} project">default</span>` : ''}${t.bound ? '<span class="badge">one folder</span>' : ''}</div>
+      <div class="pu" title="${t.desc}">${t.desc}</div>
+      <div class="use ${t.use ? '' : 'z'}">${t.use || '—'}</div></div>`; }).join('') || '<div class="empty">No template matches. <u>Create one</u>.</div>';
+  document.querySelectorAll('.r').forEach(el => el.onclick = () => { sel = el.dataset.id; drawRows(); drawPreview(); });
+}
+function drawPreview() {
+  const t = ALL.find(x => x.id === sel), base = KD.byId(t.like), r = KD.resolve(t.like);
+  const li = (x, main, extra) => `<div class="it sc-${x.src} ${x.clip ? 'clip' : ''}" title="From: ${KD.SCOPES[x.src].long}"><span class="sdot"></span><span class="mono">${main}</span>${extra || ''}</div>${x.clip ? `<div class="why">${x.clip.text}</div>` : ''}`;
+  $('#pvh').innerHTML = `${t.scope === 'repo' ? KD.scopeChip('repo', 'Project template · ' + t.name.split(' · ')[0]) : KD.scopeChip(t.scope)}<h2>${t.name}</h2><p>${t.desc}</p>
+    <div class="facts"><span><b>v${t.use ? 3 : 1}</b> · updated ${t.scope === 'org' ? 'last week by Platform Security' : t.scope === 'repo' ? '4 days ago by Jeff' : t.scope === 'user' ? 'yesterday by you' : 'with Kaiden 0.3'}</span>${base.ext && t.id === t.like ? `<span>extends <b>${KD.byId(base.ext).name}</b></span>` : ''}<span><b>${t.use}</b> sandbox${t.use === 1 ? '' : 'es'} use it</span></div>`;
+  const asks = t.bound ? [] : ['the project folder'].concat((base.params || []).filter(() => t.id === t.like).map(p => p.label.toLowerCase()));
+  $('#pvb').innerHTML = `<div class="sec" style="color:var(--kd-text-secondary);font-size:12px;margin-bottom:14px">${asks.length ? 'Asks for ' + asks.join(', ') + '.' : 'Always opens <span class="mono">' + t.bound + '</span>.'}</div>`
+    + KD.accordion(r, { path: p => t.bound && p.includes('payments-api') ? t.bound : p === 'payments-api/' ? 'the project folder' : p });
+  const ro = t.scope === 'org' || t.scope === 'builtin';
+  $('#pvf').innerHTML = `<a class="btn primary" href="st-new-sandbox.html?t=${t.like}">${I('play')}Start sandbox</a><a class="btn" href="st-editor.html?from=${ro ? 'extend' : 'sandbox'}">${ro ? 'Extend' : 'Edit'}</a><button class="btn" style="padding:0 12px" title="Duplicate · Share with repository · Delete">⋯</button>`;
+}
+$('#dlg').innerHTML = `<div class="eyebrow">New template</div><h2>Where should it start from?</h2><p>All four open the same editor — they only differ in what is already filled in.</p>
+  <div class="doors">
+    <a class="door rec" href="st-editor.html?from=repo"><span class="badge d">Suggested</span><div class="di">${I('branch')}</div><div><b>From a project's files</b><span>Choose a project: Kaiden reads its devcontainer.json, package.json, git remote and skills.</span><small>About 20 seconds</small></div></a>
+    <a class="door" href="st-editor.html?from=sandbox"><div class="di">${I('shield')}</div><div><b>From a sandbox</b><span>Keep what you set up or approved while working.</span><small>1 running sandbox has 3 unsaved changes</small></div></a>
+    <a class="door" href="st-editor.html?from=extend"><div class="di">${I('layers')}</div><div><b>From another template</b><span>Extend it (stays linked, gets updates) or duplicate it (independent copy).</span><small>Starts from any template in this list</small></div></a>
+    <a class="door" href="st-editor.html?from=scratch"><div class="di">${I('box')}</div><div><b>From scratch</b><span>A closed box with only your project folder. Add what the agent needs.</span><small>For when nothing above fits</small></div></a>
+  </div><div class="dlg-f"><span>Terminal: <span class="mono">kdn template import .</span> · <span class="mono">kdn template save --from-sandbox payments-api</span></span><button class="btn" id="close">Cancel</button></div>`;
+const openDlg = () => $('#veil').classList.add('on');
+/* D-99: New sandbox template is a page, built like New sandbox; the 'where should it start from?' dialog is gone */
+/* D-101: a name and who can use it, then the editor */
+$('#new').onclick = () => KD.newTemplate(); $('#close').onclick = () => $('#veil').classList.remove('on');
+$('#veil').onclick = e => { if (e.target.id === 'veil') $('#veil').classList.remove('on'); };
+if (location.hash === '#new') KD.newTemplate();
+drawTop(); drawRows(); drawPreview();
+KD.rightPanel('templates', '.page', 'the template preview');
+</script>
+</body>
+</html>

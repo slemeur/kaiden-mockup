@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Sandbox Template editor</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<link rel="stylesheet" href="assets/st.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.doors { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 8px 24px; background: #050a12; border-bottom: 1px solid var(--kd-border); font-size: 11px; color: var(--kd-text-muted); }
+.doors a { padding: 3px 10px; border-radius: 999px; color: var(--kd-text-secondary); text-decoration: none; border: 1px solid var(--kd-border); }
+.doors a.on { border-color: var(--kd-accent); color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 10%, transparent); }
+.head { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--kd-border); }
+.head .tic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--sc) 16%, transparent); color: var(--sc); }
+.head input.name { background: none; border: 1px solid transparent; border-radius: 6px; color: var(--kd-text-primary); font: inherit; font-size: 17px; font-weight: 700; padding: 3px 6px; width: 240px; outline: 0; }
+.head input.name:hover, .head input.name:focus { border-color: var(--kd-border); background: var(--kd-bg-card); }
+.head .ver { font-size: 11px; color: var(--kd-text-muted); }
+.seg { display: flex; padding: 3px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.seg button { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); display: flex; align-items: center; gap: 6px; }
+.seg button svg.i { width: 12px; }
+.seg button.on { background: color-mix(in srgb, var(--sc) 20%, transparent); color: var(--sc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 50%, transparent); }
+.canvas { grid-column: 1; grid-row: 3; }
+.side { grid-column: 2; grid-row: 3; border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--kd-border); padding: 0 12px; }
+.tabs button { padding: 11px 10px 9px; font-size: 12px; font-weight: 600; color: var(--kd-text-muted); border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--kd-text-primary); border-bottom-color: var(--kd-accent); }
+.tabs .n { font-size: 10px; background: var(--kd-surface-2); border-radius: 8px; padding: 0 5px; margin-left: 4px; }
+.pane { flex: 1; padding: 16px; }
+.pane h3 { font-size: 14px; margin-bottom: 4px; } .pane p { color: var(--kd-text-secondary); font-size: 12px; margin-bottom: 12px; }
+.find { display: flex; gap: 10px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); margin-bottom: 7px; align-items: flex-start; width: 100%; text-align: left; }
+.find.off { opacity: .5; } .find.dis { cursor: default; opacity: .6; }
+.find .cb { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--kd-text-muted); flex: none; margin-top: 1px; display: grid; place-items: center; color: var(--kd-on-accent); }
+.find.on .cb { background: var(--kd-accent); border-color: var(--kd-accent); } .find .cb svg.i { width: 11px; stroke-width: 3; }
+.find b { font-size: 12px; display: block; } .find small { color: var(--kd-text-muted); font-size: 11px; display: block; }
+.find small.warn { color: var(--sc-org); }
+.note { font-size: 11px; color: var(--kd-text-muted); padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--kd-border); margin-top: 6px; display: flex; gap: 8px; }
+.radio { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--kd-border); margin-bottom: 6px; width: 100%; text-align: left; font-size: 12px; }
+.radio.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 8%, transparent); }
+.radio .rb { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--kd-text-muted); flex: none; } .radio.on .rb { border: 4px solid var(--kd-accent); }
+.param { padding: 10px; border-radius: 8px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); margin-bottom: 8px; }
+.param .p-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .param .p-h b { font-size: 12px; flex: 1; }
+.param small { color: var(--kd-text-muted); font-size: 11px; display: block; }
+.param .opts { display: flex; gap: 4px; margin: 6px 0 2px; flex-wrap: wrap; }
+.param .opts span { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--kd-bg); border: 1px solid var(--kd-border); }
+.param .opts span.d { border-color: var(--kd-accent-dim); color: var(--kd-accent); }
+pre.file { font-family: var(--mono); font-size: 11px; line-height: 1.55; color: var(--kd-text-secondary); white-space: pre-wrap; word-break: break-word; }
+pre.file .k { color: #9fc4ff; } pre.file .s { color: #b6f3cf; }
+.bottom { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.bottom .s { flex: 1; color: var(--kd-text-secondary); } .bottom .s b { color: var(--kd-text-primary); }
+.okc { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: #7ee2a8; } .okc svg.i { width: 13px; }
+.gcap { position: absolute; font-size: 10.5px; color: var(--kd-text-muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="doors" id="doors"></div>
+    <div class="head" id="head"></div>
+    <div class="canvas" id="canvas">
+      <svg class="wires" id="wires"></svg>
+      <div class="zone" id="z-host"></div>
+      <div class="mid"><div class="wall" id="wall"></div></div>
+      <div class="zone" id="z-out"></div>
+    </div>
+    <aside class="side"><div class="tabs" id="tabs"></div><div class="pane scroll" id="pane"></div></aside>
+    <div class="bottom" id="bottom"></div>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script>
+const I = KD.icon, $ = s => document.querySelector(s);
+const door = new URLSearchParams(location.search).get('from') || 'repo';
+KD.mount('E', 'Template editor · V1', 'st');
+
+/* ---- starting content for each door ---- */
+const SRC = { sec: 'files', label: '${source}', note: 'Asked at start', mode: 'rw' };
+const ORG = [
+  { sec: 'net', label: 'artifactory.acme.dev', note: 'Package mirror', src: 'org', locked: 'Required by company rules' },
+  { sec: 'net', label: 'aiplatform.googleapis.com', note: 'Models · Vertex AI', src: 'org', locked: 'Required by company rules' },
+  { sec: 'creds', label: 'vertex-ai', src: 'org', locked: 'Required by company rules' }
+];
+const DOORS = {
+  repo: {
+    name: 'payments-api', scope: 'repo', version: 1, tab: 'Detected', agent: 1,
+    intro: ['Found in ~/Dev/acme/payments-api', 'Untick anything you do not want. Nothing is saved until you press Save.'],
+    panel: [
+      { id: 'dc', title: '.devcontainer/devcontainer.json', sub: 'Image, Node 22 feature, port 8080', on: 1 },
+      { id: 'pk', title: 'package.json', sub: 'Needs the npm registry', warn: 'registry.npmjs.org is replaced by the company mirror', on: 1 },
+      { id: 'git', title: 'Git remote · github.com/acme/payments-api', sub: 'Host github.com + credential name “github”', on: 1 },
+      { id: 'sk', title: '.claude/skills/review', sub: 'Skill “review”', on: 1 },
+      { id: 'ag', title: 'CLAUDE.md', sub: 'Suggests Claude Code as the agent', on: 1 },
+      { id: 'env', title: '.env.example · API_ENV', sub: 'Could become a parameter: staging or sandbox', on: 0 }
+    ],
+    foot: 'devcontainer.json has no network rules — the network starts closed, with only what was detected above.',
+    items: [
+      Object.assign({ tag: 'det' }, SRC),
+      { sec: 'equip', k: 'Image', label: 'From devcontainer · Node 22', tag: 'det', g: 'dc' }, { sec: 'equip', k: 'Port', label: '8080', tag: 'det', g: 'dc' },
+      { sec: 'net', label: 'github.com', note: 'From git remote', tag: 'det', g: 'git' }, { sec: 'creds', label: 'github', tag: 'det', g: 'git' },
+      { sec: 'equip', k: 'Skill', label: 'review', tag: 'det', g: 'sk' },
+      { sec: 'net', label: 'api.${env}.acme.dev', note: 'Uses parameter “env”', tag: 'det', g: 'env' }
+    ],
+    params: [{ name: 'env', label: 'API environment', type: 'choice', options: ['staging', 'sandbox'], def: 'staging', used: 'Network · api.${env}.acme.dev', g: 'env' }]
+  },
+  sandbox: {
+    name: 'payments-api · dev', scope: 'repo', version: 3, ext: 'Acme · Backend service', tab: 'Changes', agent: 1,
+    intro: ['Changes made in sandbox “payments-api”', 'Compared with payments-api · dev v3, the template it was started from. Tick what should become part of the template.'],
+    panel: [
+      { id: 'c1', title: '+ sentry.io', sub: 'Host you approved while running · Tuesday', on: 1 },
+      { id: 'c2', title: '+ skill db-migrations', sub: 'Added from the Skills library', on: 1 },
+      { id: 'c3', title: '+ ~/notes (read)', sub: 'Folder you added at start', on: 0 },
+      { id: 'c4', title: '+ pastebin.com', sub: 'Allowed “just this once” — never saved', on: 0, dis: 1 }
+    ],
+    target: 1,
+    foot: 'Not captured: secret values, files on disk, the folder path (it stays the “source” question).',
+    items: [
+      Object.assign({ tag: 'inh', src: 'org' }, SRC),
+      { sec: 'net', label: 'github.com', note: 'acme org only', tag: 'inh', src: 'org', locked: 'Locked in Acme · Backend service' },
+      { sec: 'creds', label: 'github', tag: 'inh', src: 'org' },
+      { sec: 'equip', k: 'Image', label: 'Project image · Node 22' }, { sec: 'equip', k: 'Size', label: '2 CPU · 4 GiB', tag: 'inh', src: 'org' },
+      { sec: 'equip', k: 'Skill', label: 'review' }, { sec: 'equip', k: 'MCP', label: 'github' },
+      { sec: 'net', label: 'api.${env}.acme.dev', note: 'Uses parameter “env”' },
+      { sec: 'net', label: 'sentry.io', note: 'Approved while running', tag: 'new', g: 'c1' },
+      { sec: 'equip', k: 'Skill', label: 'db-migrations', tag: 'new', g: 'c2' },
+      { sec: 'files', label: '~/notes', note: 'Added at start', mode: 'ro', tag: 'new', g: 'c3' }
+    ],
+    params: [{ name: 'env', label: 'API environment', type: 'choice', options: ['staging', 'sandbox'], def: 'staging', used: 'Network · api.${env}.acme.dev', live: 1 }, { name: 'branch', label: 'Branch', type: 'text', def: 'main', used: 'Sandbox name' }]
+  },
+  extend: {
+    name: 'My backend setup', scope: 'user', version: 1, ext: 'Acme · Backend service', tab: 'Inherited', agent: 0,
+    intro: ['Extends Acme · Backend service', 'You start with everything it has. Only your differences are saved, and its updates reach you automatically.'],
+    panel: [
+      { id: 'i1', title: 'Project folder (write)', sub: 'Inherited', on: 1, dis: 1 },
+      { id: 'i2', title: 'github.com · acme org only', sub: 'Locked — “Keeps code inside the acme organisation.”', on: 1, dis: 1, lock: 1 },
+      { id: 'i3', title: 'Credential “github”', sub: 'Inherited', on: 1, dis: 1 },
+      { id: 'i4', title: 'Image · Acme base · Node 22', sub: 'Locked — “Patched weekly by Platform.”', on: 1, dis: 1, lock: 1 },
+      { id: 'i5', title: 'Size · 2 CPU · 4 GiB', sub: 'Inherited — you may change it, up to 4 CPU · 8 GiB', on: 1, dis: 1 }
+    ],
+    foot: 'Prefer an independent copy? Use Duplicate instead: no updates, no locks (company rules still apply).',
+    items: [
+      Object.assign({ tag: 'inh', src: 'org' }, SRC),
+      { sec: 'net', label: 'github.com', note: 'acme org only', tag: 'inh', src: 'org', locked: 'Locked in Acme · Backend service' },
+      { sec: 'creds', label: 'github', tag: 'inh', src: 'org' },
+      { sec: 'equip', k: 'Image', label: 'Acme base · Node 22', tag: 'inh', src: 'org', locked: 'Locked in Acme · Backend service' },
+      { sec: 'equip', k: 'Size', label: '2 CPU · 4 GiB', tag: 'inh', src: 'org' }
+    ],
+    params: []
+  },
+  scratch: {
+    name: 'Untitled template', scope: 'user', version: 1, tab: 'Getting started', agent: 0,
+    intro: ['A closed box with your project folder', 'Add only what the agent needs. Three things most templates want:'],
+    steps: [['equip', 'Choose an environment and tools', 'Image, skills, MCP servers'], ['net', 'Say where it may connect', 'The network is closed until you add a host'], ['creds', 'Attach credentials by name', 'Each person maps the name to their own secret']],
+    foot: 'Tip: if you have a repository open, “From repo files” fills most of this in for you.',
+    items: [Object.assign({}, SRC)], params: []
+  }
+};
+const D = DOORS[door] || DOORS.repo;
+const S = { name: D.name, scope: D.scope, agent: D.agent, tab: 'door', menu: null, bound: false, target: 'update',
+  items: D.items.map((x, i) => Object.assign({ id: 'i' + i }, x)), params: D.params.slice(), panel: (D.panel || []).map(x => Object.assign({}, x)) };
+let seq = 100;
+
+const SUG = {
+  files: [{ label: '~/.gitconfig', note: 'Your git identity', mode: 'ro' }, { label: '~/datasets', note: 'Shared datasets', mode: 'ro' }, { label: '~/.ssh', note: 'SSH keys', no: 'Company rule: keys stay on your machine' }],
+  net: [{ label: 'api.${env}.acme.dev', note: 'Adds parameter “env” (staging · sandbox)', param: 1 }, { label: 'sentry.io', note: 'Error reporting' }, { label: 'github.com', note: 'Git and pull requests' }, { label: 'registry.npmjs.org', note: 'npm', no: 'Company rule: packages come from the mirror' }],
+  creds: [{ label: 'github', note: 'Usable only at github.com' }, { label: 'jira', note: 'Usable only at acme.atlassian.net' }],
+  equip: [{ k: 'Skill', label: 'review' }, { k: 'Skill', label: 'db-migrations' }, { k: 'Skill', label: 'commit-style' }, { k: 'MCP', label: 'github' }, { k: 'MCP', label: 'jira' }, { k: 'Knowledge', label: 'Payments docs' }, { k: 'Image', label: 'Node 22' }]
+};
+const SECN = { files: 'folder', net: 'host', creds: 'credential', equip: 'tool' };
+
+const groupOn = g => !g || (S.panel.find(p => p.id === g) || { on: 1 }).on;
+const act = sec => S.items.filter(x => x.sec === sec && groupOn(x.g));
+const all = sec => (sec === 'net' || sec === 'creds' ? ORG.filter(o => o.sec === sec).map((o, i) => Object.assign({ id: 'o' + sec + i }, o)) : []).concat(act(sec));
+const srcOf = x => x.src || S.scope;
+const mark = x => x.tag === 'det' ? '<span class="mark det">detected</span>' : x.tag === 'new' ? '<span class="mark new">new</span>' : x.tag === 'inh' ? '<span class="mark">inherited</span>' : '';
+const ctl = x => x.locked ? `<span class="lk" title="${x.locked}">${I('lock')}</span>` : `<button class="x" data-rm="${x.id}" title="${x.tag === 'inh' ? (x.gone ? 'Reset to parent' : 'Remove from this template') : 'Remove'}">${I(x.gone ? 'check' : 'x')}</button>`;
+
+function menu(sec) {
+  const have = all(sec).map(x => x.label + (x.k || ''));
+  const list = SUG[sec].filter(s => !have.includes(s.label + (s.k || '')));
+  return `<div class="menu" data-menu="${sec}"><h6>Suggestions</h6>${list.map((s, i) =>
+    `<button class="${s.no ? 'no' : ''}" data-add="${sec}" data-i="${SUG[sec].indexOf(s)}">${sec === 'equip' && !s.no ? KD.kicon(s.k) : I(s.no ? 'ban' : sec === 'files' ? 'folder' : sec === 'net' ? 'globe' : 'key')}<span class="m-t"><span class="mono">${s.label}</span><small>${s.no || s.note || s.k || ''}</small></span></button>`).join('')}
+    <h6>Or</h6><button data-other="${sec}">${I('sliders')}<span class="m-t">Other ${SECN[sec]}…<small>Type a ${sec === 'files' ? 'path' : sec === 'net' ? 'host name' : 'name'}</small></span></button></div>`;
+}
+
+function draw() {
+  const sc = S.scope;
+  $('#doors').innerHTML = '<span>Same editor, four ways in:</span>' + [['repo', 'From repo files'], ['sandbox', 'From a sandbox'], ['extend', 'From another template'], ['scratch', 'From scratch']].map(d => `<a class="${d[0] === door ? 'on' : ''}" href="st-editor-v1.html?from=${d[0]}">${d[1]}</a>`).join('') + `<span style="flex:1"></span><span>Editor:</span><a class="on" href="st-editor-v1.html?from=${door}">V1 · map</a><a href="st-editor.html?from=${door}">V2 · visual, form, YAML</a>`;
+  const upd = door === 'sandbox' && S.target === 'update';
+  $('#head').innerHTML = `<div class="tic sc-${sc}">${I(KD.SCOPES[sc].icon)}</div><input class="name" id="nm" value="${S.name}">
+    ${D.ext ? `<span class="scope sc-org" title="Stays linked: parent updates flow in">${I('building')}extends ${D.ext}</span>` : ''}
+    <span class="ver">${upd ? 'v' + D.version + ' → v' + (D.version + 1) : 'v1 · draft'}</span><span style="flex:1"></span>
+    <span class="muted" style="font-size:12px">Save to</span><div class="seg">${[['user', 'Mine'], ['repo', 'Repository'], ['org', 'Company']].map(s => `<button class="sc-${s[0]} ${sc === s[0] ? 'on' : ''}" data-scope="${s[0]}">${I(KD.SCOPES[s[0]].icon)}${s[1]}</button>`).join('')}</div>`;
+  $('#nm').oninput = e => { S.name = e.target.value; drawSide(); drawBottom(); };
+  document.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => { if (b.dataset.scope === 'org') return KD.toast('Company templates are published by platform admins — adds locks, pinned agent and a publish step'); S.scope = b.dataset.scope; draw(); });
+
+  const files = all('files'), net = all('net'), creds = all('creds'), equip = all('equip');
+  $('#z-host').innerHTML = `<div class="zone-h">${I('monitor')}Your machine</div>` + files.map(f =>
+    `<div class="node sc-${srcOf(f)} ${f.gone ? 'gone' : ''}" data-key="${f.id}" data-side="l" data-mode="${f.mode}"><span class="ic">${I('folder')}</span><span class="t"><span class="mono">${S.bound && f.label === '${source}' ? '~/Dev/acme/payments-api' : f.label}</span><small>${f.label === '${source}' && S.bound ? 'Fixed for this template' : f.note || ''}</small></span>${mark(f)}<button class="tag ${f.mode}" data-mode-of="${f.id}" title="Click to switch">${f.mode === 'rw' ? 'write' : 'read'}</button>${f.label === '${source}' ? '' : ctl(f)}</div>`).join('')
+    + `<div class="addwrap"><button class="addbtn ${S.menu === 'files' ? 'open' : ''}" data-open="files">${I('folder')}Add folder</button>${S.menu === 'files' ? menu('files') : ''}</div>`
+    + `<div class="vault"><div class="zone-h">${I('lock')}Secret Vault — names only</div>${creds.map(c => `<div class="k sc-${srcOf(c)}">${I('key')}<span class="mono">${c.label}</span>${mark(c)}${c.locked ? `<span class="x" style="opacity:.7;color:var(--sc-org)">${I('lock')}</span>` : `<button class="x" data-rm="${c.id}">${I('x')}</button>`}</div>`).join('') || '<div class="k muted">None</div>'}
+      <div class="addwrap"><button class="addbtn ${S.menu === 'creds' ? 'open' : ''}" data-open="creds" style="height:28px;margin-top:4px">${I('key')}Add credential</button>${S.menu === 'creds' ? menu('creds') : ''}</div></div>`;
+
+  const AG = [['Any agent', 'Uses each person’s default', ''], ['Claude Code', 'People can change it', 'suggested'], ['Claude Code', 'Required for this template', 'pinned']][S.agent];
+  $('#wall').innerHTML = `<div class="wall-label">${I('shield')}Sandbox</div>
+    <div class="gate l" id="g-l">${I('folder')}</div><div class="gate r" id="g-r">${I('key')}</div>
+    <button class="agent" id="agent" title="Click to change: any → suggested → pinned"><div class="av">${I('bot')}</div><div class="a-t"><b>${AG[0]}</b><span class="sec">${AG[1]}</span></div>${AG[2] ? `<span class="mark ${AG[2] === 'pinned' ? 'det' : ''}">${AG[2]}</span>` : ''}</button>
+    <div class="agent" style="padding:8px 12px;margin-top:-6px"><div class="a-t"><span class="sec" style="font-size:12px">Model · Claude Sonnet · Vertex AI</span></div><span class="lk" style="color:var(--sc-org);display:flex" title="Company rule: models through Acme Vertex AI only">${I('lock')}</span></div>
+    <div class="kit">${equip.map(e => `<span class="chip sc-${srcOf(e)} ${e.gone ? 'struck' : ''}">${KD.kicon(e.k)}${e.label}${e.tag === 'det' || e.tag === 'new' ? `<span class="mark ${e.tag}" style="font-size:8.5px">${e.tag === 'det' ? 'detected' : 'new'}</span>` : ''}${e.locked ? `<span style="color:var(--sc-org);display:flex" title="${e.locked}">${I('lock')}</span>` : `<button class="x" data-rm="${e.id}">${I('x')}</button>`}</span>`).join('')}
+      <button class="chip add" data-open="equip">+ Add image, skill, MCP…</button>${S.menu === 'equip' ? menu('equip') : ''}</div>
+    <div class="always">${I('shield')}<span>Always: non-root, no privilege escalation, every request checked by OpenShell.</span></div>`;
+
+  $('#z-out').innerHTML = `<div class="zone-h">${I('globe')}Outside</div>` + net.map(n => {
+    const cred = creds.find(c => (c.label === 'github' && n.label === 'github.com') || (c.label === 'vertex-ai' && n.label.includes('aiplatform')));
+    return `<div class="node sc-${srcOf(n)} ${n.gone ? 'gone' : ''}" data-key="${n.id}" data-side="r"><span class="ic">${I('globe')}</span><span class="t"><span class="mono">${n.label}</span><small>${n.note || ''}</small></span>${mark(n)}${cred ? `<span style="display:flex;color:var(--sc)" class="sc-${srcOf(cred)}" title="Credential ${cred.label} is added here"><span style="color:var(--sc);display:flex">${I('key')}</span></span>` : ''}${ctl(n)}</div>`;
+  }).join('')
+    + `<div class="addwrap"><button class="addbtn ${S.menu === 'net' ? 'open' : ''}" data-open="net">${I('globe')}Add host</button>${S.menu === 'net' ? menu('net') : ''}</div>`
+    + `<div class="node blocked"><span class="ic">${I('ban')}</span><span class="t"><span class="mono">the rest of the internet</span><small>Closed by default</small></span></div>`;
+
+  // wiring
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { e.stopPropagation(); S.menu = S.menu === b.dataset.open ? null : b.dataset.open; draw(); });
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); const s = SUG[b.dataset.add][+b.dataset.i];
+    if (s.no) return KD.toast(I('lock') + ' ' + s.no + ' — <u>request an exception</u>');
+    S.items.push({ id: 'n' + seq++, sec: b.dataset.add, label: s.label, k: s.k, note: s.note, mode: s.mode, tag: 'new' });
+    if (s.param && !S.params.find(p => p.name === 'env')) S.params.push({ name: 'env', label: 'API environment', type: 'choice', options: ['staging', 'sandbox'], def: 'staging', used: 'Network · api.${env}.acme.dev', live: 1 });
+    if (s.label === 'jira') S.items.push({ id: 'n' + seq++, sec: 'net', label: 'acme.atlassian.net', note: 'Added with credential “jira”', tag: 'new' });
+    S.menu = null; draw(); });
+  document.querySelectorAll('[data-other]').forEach(b => b.onclick = () => KD.toast('Free entry: type a value; it is checked against company rules before it is added'));
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); const x = S.items.find(i => i.id === b.dataset.rm); if (!x) return; if (x.tag === 'inh') x.gone = !x.gone; else S.items = S.items.filter(i => i !== x); draw(); });
+  document.querySelectorAll('[data-mode-of]').forEach(b => b.onclick = () => { const x = S.items.find(i => i.id === b.dataset.modeOf); x.mode = x.mode === 'rw' ? 'ro' : 'rw'; draw(); });
+  $('#agent').onclick = () => { S.agent = (S.agent + 1) % 3; draw(); };
+  drawSide(); drawBottom(); requestAnimationFrame(wires);
+}
+
+function drawSide() {
+  const np = S.params.filter(p => groupOn(p.g)).length + 1;
+  $('#tabs').innerHTML = [['door', D.tab], ['params', `Parameters<span class="n">${np}</span>`], ['file', 'File']].map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; drawSide(); });
+  const el = $('#pane');
+  if (S.tab === 'door') {
+    el.innerHTML = `<h3>${D.intro[0]}</h3><p>${D.intro[1]}</p>`
+      + S.panel.map(p => `<button class="find ${p.on ? 'on' : 'off'} ${p.dis ? 'dis' : ''}" data-p="${p.id}"><span class="cb">${p.lock ? '' : p.on ? I('check') : ''}</span><span><b>${p.title}</b><small>${p.sub}</small>${p.warn ? `<small class="warn">${p.warn}</small>` : ''}</span>${p.lock ? `<span style="margin-left:auto;color:var(--sc-org);display:flex">${I('lock')}</span>` : ''}</button>`).join('')
+      + (D.steps ? D.steps.map((s, i) => `<button class="find" data-step="${s[0]}"><span class="cb" style="border-radius:50%;width:20px;height:20px;border-color:var(--kd-accent);color:var(--kd-accent);font-size:11px;font-weight:700">${i + 1}</span><span><b>${s[1]}</b><small>${s[2]}</small></span></button>`).join('') : '')
+      + (D.target ? `<h3 style="margin-top:14px">Where does it go?</h3><button class="radio ${S.target === 'update' ? 'on' : ''}" data-t="update"><span class="rb"></span><span>Update <b>payments-api · dev</b> to v4</span></button><button class="radio ${S.target === 'new' ? 'on' : ''}" data-t="new"><span class="rb"></span><span>Save as a new template</span></button>` : '')
+      + `<div class="note">${I('info')}<span>${D.foot}</span></div>`;
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = S.panel.find(x => x.id === b.dataset.p); if (p.dis) return; p.on = p.on ? 0 : 1; if (p.id === 'ag') S.agent = p.on ? 1 : 0; draw(); });
+    el.querySelectorAll('[data-step]').forEach(b => b.onclick = e => { e.stopPropagation(); S.menu = b.dataset.step; draw(); });
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.target = b.dataset.t; if (S.target === 'new') S.name = 'payments-api · dev (mine)'; else S.name = D.name; draw(); });
+  } else if (S.tab === 'params') {
+    const ps = S.params.filter(p => groupOn(p.g));
+    el.innerHTML = `<h3>Asked when a sandbox starts</h3><p>Keep it short: every question is a decision someone has to make each time.</p>
+      <div class="param"><div class="p-h"><b>Project folder</b><span class="mark">built-in</span><span class="mark">folder</span></div><small><span class="mono">\${source}</span> · used by Files</small>
+        <button class="radio ${S.bound ? '' : 'on'}" data-b="0" style="margin-top:8px"><span class="rb"></span><span>Ask each time <small class="muted" style="display:block">Reusable on any repository</small></span></button>
+        <button class="radio ${S.bound ? 'on' : ''}" data-b="1"><span class="rb"></span><span>Always <span class="mono">~/Dev/acme/payments-api</span><small class="muted" style="display:block">Like today’s Project: one click to start</small></span></button></div>`
+      + ps.map(p => `<div class="param"><div class="p-h"><b>${p.label}</b><span class="mark">${p.type}</span>${p.live ? '<span class="tag live">live</span>' : ''}<button data-rp="${p.name}" class="muted" style="display:flex">${I('x')}</button></div><small><span class="mono">\${${p.name}}</span> · used by ${p.used}</small>${p.options ? `<div class="opts">${p.options.map(o => `<span class="${o === p.def ? 'd' : ''}">${o}</span>`).join('')}</div><small>Only these values are possible, so every boundary this template can produce is visible here.</small>` : `<small>Default <span class="mono">${p.def}</span></small>`}</div>`).join('')
+      + `<button class="addbtn" id="addp">+ Add parameter</button><div class="note">${I('shield')}<span>A parameter can add a host or a writable folder only when it is a fixed list of choices. Free text never widens the boundary.</span></div>`;
+    el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { S.bound = b.dataset.b === '1'; draw(); S.tab = 'params'; drawSide(); });
+    el.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { S.params = S.params.filter(p => p.name !== b.dataset.rp); S.items = S.items.filter(i => !i.label.includes('${' + b.dataset.rp + '}')); draw(); });
+    $('#addp').onclick = () => { if (!S.params.find(p => p.name === 'branch')) S.params.push({ name: 'branch', label: 'Branch', type: 'text', def: 'main', used: 'Sandbox name' }); drawSide(); };
+  } else {
+    const own = sec => act(sec).filter(x => x.tag !== 'inh' || x.gone);
+    const o = { template: Object.assign({ name: S.name, version: door === 'sandbox' && S.target === 'update' ? D.version + 1 : 1 }, D.ext ? { extends: 'org:backend-service' } : {}) };
+    const ps = S.params.filter(p => groupOn(p.g)).map(p => Object.assign({ name: p.name, label: p.label, type: p.type, default: p.def }, p.options ? { options: p.options } : {}, p.live ? { change: 'live' } : {}));
+    if (S.bound) o.source = { default: '~/Dev/acme/payments-api' };
+    if (ps.length) o.parameters = ps;
+    if (S.agent) o.agent = { id: 'claude', mode: S.agent === 2 ? 'pinned' : 'suggested' };
+    const eq = k => own('equip').filter(e => e.k === k && !e.gone).map(e => e.label);
+    if (eq('Image').length) o.image = eq('Image')[0];
+    if (eq('Skill').length) o.skills = eq('Skill'); if (eq('MCP').length) o.mcp = { servers: eq('MCP').map(n => ({ name: n })) }; if (eq('Knowledge').length) o.knowledges = eq('Knowledge');
+    const cr = own('creds').map(c => ({ name: c.label })); if (cr.length) o.credentials = cr;
+    const mounts = own('files').filter(f => f.label !== '${source}').map(f => f.gone ? '!' + f.label : { host: f.label, ro: f.mode !== 'rw' });
+    const srcF = act('files').find(f => f.label === '${source}');
+    if (!D.ext || mounts.length) o.filesystem = Object.assign(D.ext ? {} : { source: srcF && srcF.mode === 'rw' ? 'write' : 'read' }, mounts.length ? { mounts } : {});
+    const hosts = own('net').map(n => (n.gone ? '!' : '') + n.label);
+    if (!D.ext || hosts.length) o.network = Object.assign(D.ext ? {} : { mode: 'deny' }, { hosts });
+    const json = JSON.stringify(o, null, 2).replace(/"([^"]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>');
+    const path = S.scope === 'repo' ? `.kaiden/templates/${S.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json` : S.scope === 'user' ? 'Kaiden user config · templates/' : 'Company pack draft';
+    el.innerHTML = `<h3 class="mono" style="font-size:12px;word-break:break-all">${path}</h3><p>${D.ext ? 'Only your differences from the parent are written.' : 'Updates as you edit. Company-required items are not written — they are added for everyone.'}</p><pre class="file">${json}</pre>`;
+  }
+}
+
+function drawBottom() {
+  const n = sec => all(sec).filter(x => !x.gone);
+  const f = n('files'), w = f.filter(x => x.mode === 'rw').length;
+  const save = S.scope === 'repo' ? (door === 'sandbox' && S.target === 'update' ? 'Update template · v4' : 'Write to repository') : 'Save to my templates';
+  $('#bottom').innerHTML = `<span class="s">Agents started from this template can change <b>${w}</b> folder${w === 1 ? '' : 's'}, read <b>${f.length - w}</b> more, reach <b>${n('net').length}</b> hosts, use <b>${n('creds').length}</b> credentials.</span>
+    <span class="okc">${I('check')}Fits Acme company rules</span><button class="btn" id="try">${I('play')}Try it</button><button class="btn primary" id="save">${I('check')}${save}</button>`;
+  $('#try').onclick = () => KD.toast('Starts a throwaway sandbox from this draft — nothing is saved');
+  $('#save').onclick = () => KD.toast(S.scope === 'repo' ? 'Written to the working tree. A boundary summary is ready to paste into your pull request.' : 'Saved to <b>Yours</b>. Share it with the repository any time.');
+}
+
+function wires() {
+  const cv = $('#canvas').getBoundingClientRect(), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const gl = $('#g-l').getBoundingClientRect(), gr = $('#g-r').getBoundingClientRect(); let out = '';
+  document.querySelectorAll('.node[data-key]').forEach(nd => {
+    const b = nd.getBoundingClientRect(), left = nd.dataset.side === 'l', x = S.items.concat(ORG.map((o, i) => Object.assign({ id: 'o' + o.sec + ORG.filter(q => q.sec === o.sec).indexOf(o) }, o))).find(i => i.id === nd.dataset.key);
+    if (!x) return;
+    const x1 = (left ? b.right : b.left) - cv.left, y1 = b.top + b.height / 2 - cv.top, g = left ? gl : gr, gy = g.top + g.height / 2 - cv.top;
+    const x2 = (left ? g.left : g.right) - cv.left, y2 = gy + (y1 - gy) * .12, mx = (x1 + x2) / 2;
+    out += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${css('--sc-' + srcOf(x))}" stroke-width="${x.mode === 'rw' ? 2.5 : 1.6}" stroke-dasharray="${x.gone ? '2 6' : x.mode === 'ro' ? '6 4' : ''}" fill="none" opacity="${x.gone ? .35 : .9}"/>`;
+  });
+  $('#wires').innerHTML = out;
+}
+document.addEventListener('click', () => { if (S.menu) { S.menu = null; draw(); } });
+window.addEventListener('resize', () => requestAnimationFrame(wires));
+draw();
+KD.rightPanel('editor', '.page', 'the inspector');
+</script>
+</body>
+</html>

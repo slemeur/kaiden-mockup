@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — New sandbox · Option B · Boundary Map</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; grid-template-rows: auto minmax(0, 1fr) auto; }
+.tools { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--kd-border); }
+.sel { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); position: relative; }
+.sel select { appearance: none; background: none; border: 0; color: var(--kd-text-primary); font: inherit; font-weight: 600; padding-right: 18px; outline: none; cursor: pointer; }
+.sel select option { background: var(--kd-bg-card); }
+.sel > svg.i:last-child { position: absolute; right: 10px; width: 12px; pointer-events: none; color: var(--kd-text-muted); }
+.legend { display: flex; align-items: center; gap: 6px; margin-left: 6px; }
+.legend button { opacity: .95; } .legend button.off { opacity: .3; filter: grayscale(.6); }
+.seg { margin-left: auto; display: flex; padding: 3px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.seg button { height: 26px; padding: 0 12px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); display: flex; align-items: center; gap: 6px; }
+.seg button.on { background: var(--kd-accent); color: var(--kd-on-accent); }
+.seg .pulse { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+.canvas { grid-column: 1; grid-row: 2; position: relative; display: grid; grid-template-columns: 250px minmax(300px, 1fr) 270px; gap: 0; padding: 18px 24px; align-items: stretch;
+  background-image: radial-gradient(circle, #16263f 1px, transparent 1px); background-size: 22px 22px; }
+.canvas svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.zone { display: flex; flex-direction: column; gap: 8px; z-index: 2; min-height: 0; }
+.zone-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kd-text-muted); display: flex; gap: 6px; align-items: center; margin-bottom: 2px; }
+.zone.host { justify-content: center; } .zone.out { justify-content: center; }
+.node { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); border-left: 3px solid var(--sc); text-align: left; width: 100%; transition: opacity .2s, border-color .15s; }
+.node:hover, .node.on { border-color: var(--kd-accent); border-left-color: var(--sc); }
+.node .ic { color: var(--sc); display: grid; place-items: center; }
+.node .t { flex: 1; min-width: 0; }
+.node .t > .mono { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--kd-text-primary); }
+.node .t small { color: var(--kd-text-muted); font-size: 11px; }
+.node.clip { border-style: dashed; opacity: .8; } .node.clip .mono { text-decoration: line-through; }
+.node.dim { opacity: .18; }
+.node.blocked { --sc: var(--danger); border-style: dashed; background: transparent; color: var(--kd-text-muted); cursor: default; }
+.node.pending { --sc: #fbbf24; border-color: #fbbf24; background: #2a2008; flex-wrap: wrap; animation: glow 1.6s infinite; }
+.node.pending .acts { width: 100%; display: flex; gap: 6px; margin-top: 4px; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, .14); } }
+.vault { margin-top: 14px; padding: 10px; border-radius: 9px; border: 1px dashed var(--kd-border); background: rgba(17, 30, 51, .6); }
+.vault .zone-h { margin-bottom: 6px; }
+.vault .k { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; color: var(--kd-text-secondary); }
+.vault .k svg.i { width: 13px; color: var(--sc); }
+
+.mid { display: flex; align-items: center; justify-content: center; padding: 0 56px; z-index: 2; }
+.wall { position: relative; width: 100%; max-width: 420px; padding: 26px 22px 20px; border-radius: 18px; border: 3px solid var(--kd-accent-dim); background: linear-gradient(180deg, #0f2038, #0b1729);
+  box-shadow: 0 0 0 8px rgba(79, 195, 247, .06), 0 20px 60px rgba(0, 0, 0, .4); }
+.wall-label { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 999px; background: var(--kd-accent-dim); color: #eaf8ff; font-size: 11px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.wall-label svg.i { width: 12px; }
+.gate { position: absolute; top: 50%; width: 22px; height: 58px; margin-top: -29px; border-radius: 6px; background: var(--kd-bg); border: 2px solid var(--kd-accent-dim); display: grid; place-items: center; color: var(--kd-accent); }
+.gate.l { left: -13px; } .gate.r { right: -13px; }
+.gate svg.i { width: 12px; }
+.gate-cap { position: absolute; bottom: -24px; font-size: 10.5px; color: var(--kd-text-muted); white-space: nowrap; }
+.gate-cap.l { left: 4px; } .gate-cap.r { right: 4px; bottom: auto; top: -24px; }
+.agent { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); margin-bottom: 12px; }
+.agent .av { width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--sc-user) 18%, transparent); color: var(--sc-user); display: grid; place-items: center; }
+.agent .av svg.i { width: 22px; height: 22px; }
+.agent b { display: block; font-size: 14px; }
+.kit { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; background: var(--kd-bg); border: 1px solid var(--kd-border); font-size: 11px; }
+.chip i { font-style: normal; color: var(--kd-text-muted); }
+.chip.dim { opacity: .18; }
+.always { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--kd-border); font-size: 11px; color: var(--kd-text-muted); display: flex; gap: 8px; }
+
+.insp { grid-column: 2; grid-row: 2; border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); padding: 18px; }
+.insp h3 { font-size: 15px; margin: 6px 0 10px; word-break: break-all; }
+.insp p { color: var(--kd-text-secondary); margin-bottom: 12px; }
+.kv { display: grid; grid-template-columns: 80px 1fr; gap: 6px 10px; font-size: 12px; margin-bottom: 14px; }
+.kv dt { color: var(--kd-text-muted); }
+.rule { padding: 9px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--sc-org) 28%, transparent); background: color-mix(in srgb, var(--sc-org) 6%, transparent); margin-bottom: 8px; }
+.rule b { display: flex; gap: 6px; align-items: center; font-size: 12px; } .rule b svg.i { width: 12px; color: var(--sc-org); }
+.rule span { font-size: 11px; color: var(--kd-text-muted); }
+.keep { display: flex; flex-direction: column; gap: 6px; }
+.keep .btn { justify-content: flex-start; height: auto; min-height: 34px; padding: 7px 10px; font-size: 12px; white-space: normal; text-align: left; }
+
+.bottom { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 12px 24px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.bottom .s { flex: 1; color: var(--kd-text-secondary); } .bottom .s b { color: var(--kd-text-primary); }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="tools">
+      <span class="muted">Template</span>
+      <label class="sel"><span id="sel-ic"></span><select id="tpl"></select><span id="sel-chev"></span></label>
+      <div class="legend" id="legend"></div>
+      <div class="seg"><button id="m-prev" class="on">Preview</button><button id="m-live"><span class="pulse"></span>Running</button></div>
+    </div>
+    <div class="canvas" id="canvas">
+      <svg class="wires" id="wires"></svg>
+      <div class="zone host" id="z-host"></div>
+      <div class="mid"><div class="wall" id="wall"></div></div>
+      <div class="zone out" id="z-out"></div>
+    </div>
+    <aside class="insp scroll" id="insp"></aside>
+    <div class="bottom"><span class="s" id="sum"></span><button class="btn" id="b-save"></button><button class="btn primary" id="b-go"></button></div>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script>
+KD.mount('B', 'New sandbox · payments-api');
+const I = KD.icon, $ = s => document.querySelector(s);
+let sel = 'repo-dev', live = false, focus = null, hidden = new Set(), added = [], pending = true, choosing = false;
+
+$('#sel-chev').innerHTML = I('chev');
+$('#tpl').innerHTML = ['repo', 'user', 'org', 'builtin'].map(s => `<optgroup label="${KD.SCOPES[s].label}">${KD.templates.filter(t => t.scope === s).map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</optgroup>`).join('');
+$('#tpl').onchange = e => { sel = e.target.value; focus = null; added = []; pending = true; choosing = false; draw(); };
+$('#m-prev').onclick = () => { live = false; focus = null; draw(); };
+$('#m-live').onclick = () => { live = true; focus = null; draw(); };
+const fmt = n => live ? ` · ${n}` : '';
+
+function draw() {
+  const r = KD.resolve(sel, { added }), t = r.t;
+  $('#sel-ic').innerHTML = `<span class="sc-${t.scope}" style="color:var(--sc);display:flex">${I(KD.SCOPES[t.scope].icon)}</span>`;
+  $('#m-prev').classList.toggle('on', !live); $('#m-live').classList.toggle('on', live);
+  $('#legend').innerHTML = '<span class="muted" style="font-size:11px">Decided by</span>' + ['org', 'repo', 'user', 'builtin', 'sandbox'].filter(s => s !== 'builtin' || t.scope === 'builtin').filter(s => s !== 'sandbox' || added.length)
+    .map(s => `<button class="${hidden.has(s) ? 'off' : ''}" data-s="${s}">${KD.scopeChip(s)}</button>`).join('');
+  document.querySelectorAll('#legend button').forEach(b => b.onclick = () => { hidden.has(b.dataset.s) ? hidden.delete(b.dataset.s) : hidden.add(b.dataset.s); draw(); });
+  const dim = x => hidden.has(x.src) ? 'dim' : '';
+
+  $('#z-host').innerHTML = `<div class="zone-h">${I('monitor')}Your machine</div>` + r.files.map(f =>
+    `<button class="node sc-${f.src} ${f.clip ? 'clip' : ''} ${dim(f)} ${focus === f.key ? 'on' : ''}" data-key="${f.key}" data-side="l"><span class="ic">${I(f.clip ? 'ban' : 'folder')}</span><span class="t"><span class="mono">${f.path}</span><small>${f.clip ? 'Blocked by company rules' : f.note}</small></span>${f.clip ? '' : `<span class="tag ${f.mode}">${f.mode === 'rw' ? 'write' : 'read'}</span>`}</button>`).join('')
+    + `<div class="node blocked"><span class="ic">${I('ban')}</span><span class="t"><span class="mono">everything else</span><small>Invisible to the agent</small></span></div>`
+    + `<div class="vault"><div class="zone-h">${I('lock')}Secret Vault — stays here</div>${r.creds.length ? r.creds.map(c => `<div class="k sc-${c.src}">${I('key')}<span class="mono">${c.name}</span></div>`).join('') : '<div class="k muted">No credentials attached</div>'}</div>`;
+
+  const eq = k => r.equip.filter(e => e.k === k);
+  const agent = eq('Agent')[0], model = eq('Model')[0];
+  $('#wall').innerHTML = `<div class="wall-label">${I('shield')}Sandbox · payments-api${live ? ' · running 14 min' : ''}</div>
+    <div class="gate l" id="g-l" title="Files gate">${I('folder')}</div><div class="gate-cap l">← Files gate: only listed folders pass</div>
+    <div class="gate r" id="g-r" title="Network gate">${I('key')}</div><div class="gate-cap r">Network gate: checks each request, adds the key →</div>
+    <div class="agent"><div class="av">${I('bot')}</div><div><b>${agent ? agent.v : 'Choose an agent'}</b><span class="sec">${model ? model.v : 'Choose a model'}</span></div></div>
+    <div class="kit">${r.equip.filter(e => e.k !== 'Agent' && e.k !== 'Model').map(e => `<span class="chip sc-${e.src} ${dim(e)}" title="From: ${KD.SCOPES[e.src].long}"><span class="sdot"></span><i>${e.k}</i>${e.v}</span>`).join('')}</div>
+    <div class="always">${I('shield')}<span>Non-root, no privilege escalation. The agent never decides what passes the gates — OpenShell does.</span></div>`;
+
+  const counts = { 'artifactory.acme.dev': '212 requests', 'aiplatform.googleapis.com': '87 requests', 'github.com': '31 requests', 'api.staging.acme.dev': '9 requests' };
+  $('#z-out').innerHTML = `<div class="zone-h">${I('globe')}Outside</div>` + r.net.map(n => {
+    const cred = r.creds.find(c => c.where === n.host);
+    return `<button class="node sc-${n.src} ${n.clip ? 'clip' : ''} ${dim(n)} ${focus === n.key ? 'on' : ''}" data-key="${n.key}" data-side="r"><span class="ic">${I(n.clip ? 'ban' : 'globe')}</span><span class="t"><span class="mono">${n.host}</span><small>${n.clip ? 'Blocked by company rules' : (n.note || '') + (live && counts[n.host] ? ' · ' + counts[n.host] : '')}</small></span>${cred && !n.clip ? `<span title="Uses credential ${cred.name}" style="color:var(--sc-org);display:flex" class="sc-${cred.src}"><span style="color:var(--sc);display:flex">${I('key')}</span></span>` : ''}</button>`;
+  }).join('')
+    + (live && pending ? `<div class="node pending" data-key="pending" data-side="r"><span class="ic">${I('info')}</span><span class="t"><span class="mono">sentry.io</span><small>Asked by <span class="mono">node</span> · 2 min ago · waiting</small></span><div class="acts"><button class="btn sm primary" id="p-allow">Allow…</button><button class="btn sm" id="p-deny">Keep blocked</button></div></div>` : '')
+    + `<div class="node blocked"><span class="ic">${I('ban')}</span><span class="t"><span class="mono">the rest of the internet</span><small>${live ? 'Blocked · 18 attempts' : 'Closed by default'}</small></span></div>`;
+
+  document.querySelectorAll('.node[data-key]:not(.pending)').forEach(b => b.onclick = () => { focus = focus === b.dataset.key ? null : b.dataset.key; choosing = false; draw(); });
+  if ($('#p-allow')) { $('#p-allow').onclick = () => { choosing = true; focus = null; draw(); }; $('#p-deny').onclick = () => { pending = false; draw(); KD.toast('sentry.io stays blocked'); }; }
+
+  drawInspector(r);
+  $('#sum').innerHTML = (live ? '<b>Running.</b> ' : '') + KD.sentence(r) + (r.clipped.length ? ` <span class="scope sc-org" style="margin-left:6px">${I('lock')}${r.clipped.length} request${r.clipped.length > 1 ? 's' : ''} trimmed by company rules</span>` : '');
+  $('#b-save').innerHTML = I('layers') + 'Save as template';
+  $('#b-go').innerHTML = live ? I('term') + 'Open terminal' : I('play') + 'Start sandbox';
+  requestAnimationFrame(() => wires(r));
+}
+
+function drawInspector(r) {
+  const el = $('#insp');
+  if (choosing) {
+    el.innerHTML = `<div class="eyebrow">Allow sentry.io</div><h3>Where should this be remembered?</h3><p>The agent retries as soon as you choose. No restart needed.</p>
+      <div class="keep">
+        <button class="btn" data-k="sandbox">${KD.scopeChip('sandbox')} Just this sandbox</button>
+        <button class="btn" data-k="user">${KD.scopeChip('user')} My template too</button>
+        <button class="btn" data-k="repo">${KD.scopeChip('repo')} Propose to the repository</button>
+      </div><p style="margin-top:12px;font-size:11px" class="muted">Checked against company rules: sentry.io is allowed.</p>`;
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { added = [{ host: 'sentry.io', note: 'Allowed while running' }]; pending = false; choosing = false; draw();
+      KD.toast(b.dataset.k === 'repo' ? 'Allowed. Change written to <b>.kaiden/templates/dev.json</b> — ready for a pull request' : b.dataset.k === 'user' ? 'Allowed, and saved to your template' : 'Allowed for this sandbox'); });
+    return;
+  }
+  const all = [].concat(r.files.map(x => ['files', x]), r.net.map(x => ['net', x]));
+  const hit = all.find(([, x]) => x.key === focus);
+  if (!hit) {
+    el.innerHTML = `<div class="eyebrow" style="color:var(--sc-org)">The walls</div><h3>Acme company rules</h3><p>These apply to every sandbox on this machine. Templates work inside them.</p>`
+      + KD.org.rules.map(x => `<div class="rule"><b>${I('lock')}${x.text}</b><span>${x.reason}</span></div>`).join('')
+      + `<p class="muted" style="font-size:11px;margin-top:12px">Select anything on the map to see where it comes from and what you can change.</p>`;
+    return;
+  }
+  const [sec, x] = hit, isFile = sec === 'files', cred = !isFile && r.creds.find(c => c.where === x.host);
+  el.innerHTML = `<div class="eyebrow">${isFile ? 'Folder' : 'Host'}</div><h3 class="mono" style="font-size:14px">${isFile ? x.path : x.host}</h3>
+    <dl class="kv"><dt>Decided by</dt><dd>${KD.scopeChip(x.src, KD.SCOPES[x.src].long)}</dd>
+    <dt>Access</dt><dd>${x.clip ? '<span style="color:var(--danger)">Blocked</span>' : isFile ? (x.mode === 'rw' ? 'Read and write' : 'Read only') : 'HTTPS · ' + (x.note || 'any path')}</dd>
+    ${cred ? `<dt>Credential</dt><dd><span class="mono">${cred.name}</span> — ${cred.note}. Added at the gate; the agent never sees it.</dd>` : ''}
+    <dt>Changes</dt><dd>${isFile ? '<span class="tag fixed">Fixed until restart</span>' : '<span class="tag live">Live</span>'}</dd></dl>`
+    + (x.clip ? `<div class="rule"><b>${I('lock')}${x.clip.text}</b><span>${x.clip.reason}</span></div><button class="btn sm">Request an exception</button>`
+      : x.src === 'org' ? `<p class="muted" style="font-size:12px">Required by company rules — cannot be removed.</p>`
+      : `<div class="keep">${isFile && x.mode === 'rw' ? `<button class="btn sm">Make read only</button>` : ''}<button class="btn sm">Remove for this sandbox</button>${!isFile ? '<button class="btn sm">Limit to specific paths…</button>' : ''}</div>`);
+}
+
+function wires(r) {
+  const cv = $('#canvas').getBoundingClientRect(), svg = $('#wires');
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const col = s => css('--sc-' + s);
+  const gl = $('#g-l').getBoundingClientRect(), gr = $('#g-r').getBoundingClientRect();
+  let out = '';
+  document.querySelectorAll('.node[data-key]').forEach(n => {
+    const b = n.getBoundingClientRect(), left = n.dataset.side === 'l', key = n.dataset.key;
+    const item = r.files.concat(r.net).find(x => x.key === key);
+    const x1 = (left ? b.right : b.left) - cv.left, y1 = b.top + b.height / 2 - cv.top;
+    const g = left ? gl : gr, x2 = (left ? g.left : g.right) - cv.left, y2 = g.top + g.height / 2 - cv.top + (y1 - (g.top + g.height / 2 - cv.top)) * .12;
+    const mx = (x1 + x2) / 2, d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+    if (key === 'pending') { out += `<path d="${d}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>`; return; }
+    const c = item.clip ? css('--danger') : col(item.src), op = hidden.has(item.src) ? .08 : focus && focus !== key ? .25 : .9;
+    const w = item.mode === 'rw' ? 2.5 : 1.6, dash = item.clip ? '2 6' : item.mode === 'ro' ? '6 4' : '';
+    out += `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" fill="none" opacity="${op}"/>`;
+    if (item.clip) out += `<circle cx="${mx}" cy="${(y1 + y2) / 2}" r="7" fill="#080f1a" stroke="${c}" stroke-width="1.5"/><line x1="${mx - 4}" y1="${(y1 + y2) / 2 - 4}" x2="${mx + 4}" y2="${(y1 + y2) / 2 + 4}" stroke="${c}" stroke-width="1.5"/>`;
+  });
+  svg.innerHTML = out;
+}
+window.addEventListener('resize', () => draw());
+$('#b-go').onclick = () => { if (!live) { live = true; draw(); KD.toast('Sandbox started — the same map now shows what is happening'); } };
+$('#b-save').onclick = () => KD.toast('Saved as a template in <b>Yours</b>. Share it with the repository any time.');
+draw();
+</script>
+</body>
+</html>

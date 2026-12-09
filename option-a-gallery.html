@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — New sandbox · Option A · Gallery + Passport</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 460px; }
+.left { padding: 22px 28px 28px; }
+.where { display: flex; align-items: center; gap: 10px; margin: 10px 0 22px; }
+.where .input { flex: 1; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.where .input .mono { flex: 1; color: var(--kd-text-primary); font-size: 13px; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.group { margin-bottom: 20px; }
+.group-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); }
+.group-h .line { flex: 1; height: 1px; background: var(--kd-border); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tpl { text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); border-left: 3px solid var(--sc); display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
+.tpl:hover { transform: translateY(-1px); border-color: var(--kd-accent-dim); border-left-color: var(--sc); }
+.tpl.on { border-color: var(--kd-accent); border-left-color: var(--sc); background: color-mix(in srgb, var(--kd-accent) 8%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.tpl-top { display: flex; align-items: center; gap: 8px; }
+.tpl-name { font-weight: 600; font-size: 13px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpl-desc { color: var(--kd-text-secondary); font-size: 12px; min-height: 34px; }
+.glyphs { display: flex; gap: 12px; color: var(--kd-text-muted); font-size: 11px; }
+.glyphs span { display: inline-flex; align-items: center; gap: 4px; }
+.glyphs svg.i { width: 12px; height: 12px; }
+.glyphs .warn { color: var(--sc-org); }
+.badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--kd-accent); color: var(--kd-on-accent); }
+
+/* passport */
+.right { border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.pass-h { padding: 18px 22px 14px; border-bottom: 1px solid var(--kd-border); }
+.pass-h h2 { font-size: 17px; font-weight: 700; margin: 4px 0 8px; }
+.lineage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--kd-text-muted); }
+.sum { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); color: var(--kd-text-secondary); }
+.sum b { color: var(--kd-text-primary); }
+.pass-b { flex: 1; padding: 6px 22px 12px; }
+.q { padding: 12px 0; border-bottom: 1px dashed var(--kd-border); }
+.q:last-child { border-bottom: 0; }
+.q-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; }
+.q-h svg.i { color: var(--kd-accent); }
+.q-h .tag { margin-left: auto; }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; }
+.row:hover { background: var(--kd-bg-card); }
+.row .what { flex: 1; min-width: 0; }
+.row .what .mono { color: var(--kd-text-primary); }
+.row .note { color: var(--kd-text-muted); font-size: 11px; }
+.row .rm { opacity: 0; color: var(--kd-text-muted); width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; }
+.row:hover .rm { opacity: 1; } .row .rm:hover { background: var(--kd-surface-2); color: var(--danger); }
+.row.clip .what .mono, .row.off .what .mono { text-decoration: line-through; opacity: .55; }
+.why { font-size: 11px; color: var(--sc-org); display: flex; gap: 6px; padding: 2px 8px 6px 24px; }
+.none { color: var(--kd-text-muted); font-size: 12px; padding: 2px 0; }
+.always { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--kd-text-muted); padding: 10px 0 0; }
+.trust { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 12px; border: 1px solid color-mix(in srgb, var(--sc-repo) 35%, transparent); background: color-mix(in srgb, var(--sc-repo) 8%, transparent); color: var(--kd-text-secondary); display: flex; gap: 8px; }
+.pass-f { padding: 14px 22px 16px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.picks { display: flex; gap: 8px; margin-bottom: 12px; }
+.pick { flex: 1; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--kd-border); background: var(--kd-bg); font-size: 12px; min-width: 0; }
+.pick span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick svg.i:last-child { width: 12px; color: var(--kd-text-muted); }
+.actions { display: flex; gap: 8px; }
+.actions .primary { flex: 1; justify-content: center; height: 40px; }
+.cmd { margin-top: 10px; font-size: 11px; color: var(--kd-text-muted); display: flex; gap: 8px; align-items: center; }
+.cmd code { font-family: var(--mono); color: var(--kd-text-secondary); background: var(--kd-bg); border: 1px solid var(--kd-border); padding: 2px 8px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="left scroll">
+      <div class="eyebrow">New sandbox</div>
+      <h1>Where's the code, and how do you want to work on it?</h1>
+      <div class="where">
+        <div class="input"><span id="ic-folder"></span><span class="mono">~/Dev/acme/payments-api</span><span class="scope sc-repo" id="detected"></span></div>
+        <button class="btn">Browse</button>
+      </div>
+      <div id="groups"></div>
+    </div>
+    <aside class="right">
+      <div class="pass-h">
+        <div class="eyebrow">Boundary · before you start</div>
+        <h2 id="p-name"></h2>
+        <div class="lineage" id="p-lineage"></div>
+        <div class="sum" id="p-sum"></div>
+        <div class="trust" id="p-trust"></div>
+      </div>
+      <div class="pass-b scroll" id="p-body"></div>
+      <div class="pass-f">
+        <div class="picks" id="p-picks"></div>
+        <div class="actions">
+          <button class="btn" id="b-custom"></button>
+          <button class="btn primary" id="b-start"></button>
+        </div>
+        <div class="cmd">Same thing in a terminal: <code id="p-cmd"></code></div>
+      </div>
+    </aside>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script>
+KD.mount('A', 'New sandbox');
+const I = KD.icon, $ = s => document.querySelector(s);
+$('#ic-folder').innerHTML = I('folder');
+$('#detected').innerHTML = I('branch') + 'acme/payments-api · main';
+$('#b-custom').innerHTML = I('sliders') + 'Customize';
+let sel = 'repo-dev', removed = [];
+
+const GROUPS = [
+  ['repo', 'Suggested for this repository', 'from .kaiden/templates in git'],
+  ['user', 'Yours', 'saved on this machine'],
+  ['org', 'From Acme', 'maintained by Platform Security'],
+  ['builtin', 'Starters', 'shipped with Kaiden']
+];
+function drawGroups() {
+  $('#groups').innerHTML = GROUPS.map(([s, title, sub]) => {
+    const list = KD.templates.filter(t => t.scope === s);
+    return `<div class="group"><div class="group-h">${KD.scopeChip(s)}<span>${title}</span><span class="muted" style="font-weight:400">· ${sub}</span><span class="line"></span></div>
+      <div class="cards">${list.map(t => {
+        const r = KD.resolve(t.id);
+        return `<button class="tpl sc-${t.scope} ${t.id === sel ? 'on' : ''}" data-id="${t.id}">
+          <div class="tpl-top"><span class="tpl-name">${t.name}</span>${t.isDefault ? '<span class="badge">Default</span>' : ''}</div>
+          <div class="tpl-desc">${t.desc}</div>
+          <div class="glyphs"><span title="Folders it can change">${I('folder')}${r.count.write} write</span><span title="Hosts it can reach">${I('globe')}${r.count.hosts}</span><span title="Credentials it can use">${I('key')}${r.count.creds}</span>${r.clipped.length ? `<span class="warn" title="Trimmed by company rules">${I('lock')}${r.clipped.length} trimmed</span>` : ''}</div>
+        </button>`;
+      }).join('')}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.tpl').forEach(b => b.onclick = () => { sel = b.dataset.id; removed = []; draw(); });
+}
+function rowHtml(sec, x) {
+  const main = sec === 'files' ? `<span class="mono">${x.path}</span> <span class="tag ${x.mode}">${x.mode === 'rw' ? 'read + write' : 'read only'}</span>`
+    : sec === 'net' ? `<span class="mono">${x.host}</span>`
+    : sec === 'creds' ? `<span class="mono">${x.name}</span> <span class="note">only at ${x.where}</span>`
+    : `<span class="note">${x.k}</span> <span class="mono">${x.v}</span>`;
+  const cls = x.clip ? 'clip' : x.removed ? 'off' : '';
+  const btn = x.clip || x.src === 'org' ? `<span class="rm" style="opacity:.5" title="Set by company rules">${I('lock')}</span>`
+    : `<button class="rm" data-key="${x.key}" title="${x.removed ? 'Put back' : 'Remove for this sandbox'}">${I(x.removed ? 'check' : 'x')}</button>`;
+  return `<div class="row ${cls} sc-${x.src}" title="From: ${KD.SCOPES[x.src].long}"><span class="sdot"></span><div class="what">${main}${sec !== 'equip' && sec !== 'creds' && x.note ? ` <span class="note">· ${x.note}</span>` : ''}</div>${btn}</div>`
+    + (x.clip ? `<div class="why">${I('lock')}<span>Not allowed here — ${x.clip.text.toLowerCase()}. ${x.clip.reason}</span></div>` : '');
+}
+function draw() {
+  drawGroups();
+  const r = KD.resolve(sel, { removed }), t = r.t;
+  $('#p-name').textContent = t.name;
+  const chain = [t.ext ? KD.byId(t.ext) : null, t].filter(Boolean);
+  $('#p-lineage').innerHTML = 'Built from ' + chain.map(c => KD.scopeChip(c.scope, c.name)).join(' → ') + ' + ' + KD.scopeChip('user', 'My defaults') + ' within ' + KD.scopeChip('org', 'Company rules');
+  $('#p-sum').innerHTML = KD.sentence(r) + (removed.length ? ` <span class="scope sc-sandbox" style="margin-left:6px">${removed.length} change${removed.length > 1 ? 's' : ''} for this sandbox</span>` : '');
+  const Q = [
+    ['files', 'folder', 'What files can it see?', '<span class="tag fixed">Fixed until restart</span>', 'No files from your machine.'],
+    ['net', 'globe', 'Where can it connect?', '<span class="tag live">Can change while running</span>', 'Nowhere. The network is closed.'],
+    ['creds', 'key', 'Which credentials can it use?', '<span class="tag fixed">Never shown to the agent</span>', 'None.'],
+    ['equip', 'tool', 'What is it equipped with?', '', '']
+  ];
+  $('#p-body').innerHTML = Q.map(([k, ic, title, tag, empty]) =>
+    `<div class="q"><div class="q-h">${I(ic)}<span>${title}</span>${tag}</div>${r[k].length ? r[k].map(x => rowHtml(k, x)).join('') : `<div class="none">${empty}</div>`}</div>`).join('')
+    + `<div class="always">${I('shield')}<span>Always: runs as a non-root user, cannot escalate, every request checked by OpenShell.</span></div>`;
+  document.querySelectorAll('.rm[data-key]').forEach(b => b.onclick = () => { const k = b.dataset.key; removed = removed.includes(k) ? removed.filter(x => x !== k) : removed.concat(k); draw(); });
+  const tr = $('#p-trust');
+  if (t.scope === 'repo') { tr.style.display = 'flex'; tr.innerHTML = `<span style="color:var(--sc-repo)">${I('branch')}</span><span>This template comes from the repository. You reviewed <b>version 3</b> on Nov 28 — nothing has changed since.</span>`; }
+  else tr.style.display = 'none';
+  const agent = r.equip.find(e => e.k === 'Agent'), model = r.equip.find(e => e.k === 'Model');
+  $('#p-picks').innerHTML = `<button class="pick">${I('bot')}<span>${agent ? agent.v : 'Choose agent'}</span>${I('chev')}</button><button class="pick" title="Limited by company rules">${I('layers')}<span>${model ? model.v : 'Choose model'}</span>${I('lock')}</button>`;
+  $('#b-start').innerHTML = I('play') + 'Start sandbox';
+  $('#p-cmd').textContent = `kdn start --template ${t.id.replace(/^(repo|user|org|builtin)-/, '')}` + (t.scope !== 'repo' ? ` --scope ${t.scope}` : '');
+}
+$('#b-start').onclick = () => KD.toast('Creating <b>payments-api</b> from <b>' + KD.byId(sel).name + '</b> — boundary proven against company rules ✓');
+$('#b-custom').onclick = () => KD.toast('Opens the full editor (today’s 5-step wizard), pre-filled from this template');
+draw();
+</script>
+</body>
+</html>

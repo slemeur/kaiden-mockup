@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — New sandbox · Option C · Launch sentence + Layers</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; padding: 26px 32px 28px; }
+.hero { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 8px; }
+.sentence { flex: 1; font-size: 21px; line-height: 2; font-weight: 600; letter-spacing: -.01em; color: var(--kd-text-secondary); }
+.tok { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 10px; height: 34px; vertical-align: middle; border-radius: 10px; background: color-mix(in srgb, var(--sc, var(--kd-accent)) 12%, var(--kd-bg-card)); border: 1px solid color-mix(in srgb, var(--sc, var(--kd-accent)) 45%, transparent); color: var(--kd-text-primary); }
+.tok svg.i { width: 18px; height: 18px; color: var(--sc, var(--kd-accent)); }
+.tok select { appearance: none; background: none; border: 0; outline: 0; font: inherit; color: inherit; cursor: pointer; padding-right: 16px; }
+.tok select option, .tok select optgroup { background: var(--kd-bg-card); font-size: 13px; font-weight: 400; }
+.tok::after { content: ''; position: absolute; right: 10px; top: 14px; border: 4px solid transparent; border-top-color: var(--kd-text-muted); pointer-events: none; }
+.tok.fixed::after { display: none; } .tok.fixed { padding-right: 12px; }
+.go { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-bottom: 8px; }
+.go .btn.primary { height: 46px; padding: 0 26px; font-size: 15px; border-radius: 10px; }
+.go kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); }
+.sumline { display: flex; align-items: center; gap: 12px; padding: 12px 0 20px; color: var(--kd-text-secondary); font-size: 14px; border-bottom: 1px solid var(--kd-border); margin-bottom: 18px; }
+.sumline b { color: var(--kd-text-primary); }
+.sumline .sp { flex: 1; }
+.lh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.lh h2 { font-size: 15px; }
+.switch { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--kd-text-secondary); cursor: pointer; }
+.switch i { width: 30px; height: 16px; border-radius: 8px; background: var(--kd-border); position: relative; transition: background .15s; }
+.switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch.on i { background: var(--sc-user); } .switch.on i::after { left: 16px; }
+
+.grid { display: grid; grid-template-columns: 118px repeat(4, minmax(150px, 1fr)) 26px minmax(220px, 1.25fr); border: 1px solid var(--kd-border); border-radius: 12px; overflow: hidden; background: var(--kd-bg-card); }
+.grid > div { padding: 10px 12px; border-bottom: 1px solid var(--kd-border); border-right: 1px solid var(--kd-border); min-width: 0; }
+.grid > div.last-row { border-bottom: 0; }
+.colh { background: color-mix(in srgb, var(--sc) 9%, var(--kd-bg-card)); border-top: 3px solid var(--sc); }
+.colh .n { font-weight: 700; display: flex; align-items: center; gap: 6px; color: var(--sc); font-size: 12px; }
+.colh .n svg.i { width: 13px; }
+.colh .d { font-size: 11px; color: var(--kd-text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.colh.off { opacity: .35; }
+.rowh { font-weight: 600; display: flex; flex-direction: column; gap: 4px; background: var(--kd-bg-subtle); }
+.rowh span.t { display: flex; align-items: center; gap: 6px; } .rowh svg.i { width: 14px; color: var(--kd-accent); }
+.corner { background: var(--kd-bg-subtle); }
+.arrowcol { display: grid; place-items: center; padding: 0 !important; color: var(--kd-text-muted); background: var(--kd-bg); border-right: 0 !important; }
+.eff { background: color-mix(in srgb, var(--kd-accent) 5%, var(--kd-bg-card)); border-right: 0 !important; }
+.effh { border-top: 3px solid var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 10%, var(--kd-bg-card)); border-right: 0 !important; }
+.effh .n { color: var(--kd-accent); font-weight: 700; font-size: 12px; display: flex; gap: 6px; align-items: center; } .effh .n svg.i { width: 13px; }
+.it { display: flex; align-items: center; gap: 6px; padding: 2px 5px; margin: 0 -5px; border-radius: 5px; font-size: 12px; min-height: 22px; }
+.it .mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
+.it .op { width: 10px; text-align: center; color: var(--sc); font-weight: 700; flex: none; }
+.it .tag { flex: none; }
+.it.rule { color: var(--sc-org); } .it.rule svg.i { width: 11px; }
+.it.hl { background: color-mix(in srgb, var(--kd-accent) 22%, transparent); }
+.it.cut .mono { text-decoration: line-through; opacity: .5; }
+.eff .it { cursor: pointer; } .eff .it.locked { cursor: default; }
+.eff .it .x { margin-left: auto; opacity: 0; color: var(--kd-text-muted); display: flex; } .eff .it:hover .x { opacity: 1; } .eff .it .x svg.i { width: 12px; }
+.empty { color: var(--kd-text-muted); font-size: 11px; opacity: .7; }
+.add { font-size: 11px; color: var(--kd-text-muted); border: 1px dashed var(--kd-border); border-radius: 5px; padding: 2px 8px; margin-top: 4px; }
+.add:hover { color: var(--kd-accent); border-color: var(--kd-accent-dim); }
+.foot { display: flex; gap: 18px; margin-top: 12px; font-size: 11px; color: var(--kd-text-muted); align-items: center; }
+.foot code { font-family: var(--mono); color: var(--kd-text-secondary); background: var(--kd-bg-card); border: 1px solid var(--kd-border); padding: 2px 8px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page scroll">
+    <div class="hero">
+      <div class="sentence" id="sentence"></div>
+      <div class="go"><button class="btn primary" id="go"></button><span class="muted" style="font-size:11px">or press <kbd>⌘</kbd> <kbd>↵</kbd></span></div>
+    </div>
+    <div class="sumline" id="sumline"></div>
+    <div class="lh"><h2>How this boundary is put together</h2><span class="muted">Read left to right. Company rules always have the last word.</span>
+      <label class="switch on" id="sw"><i></i>Include my defaults</label></div>
+    <div class="grid" id="grid"></div>
+    <div class="foot"><span>Hover anything on the right to see which layer it comes from. Click to remove it for this sandbox.</span><span style="margin-left:auto">Terminal: <code id="cmd"></code></span></div>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script>
+KD.mount('C', 'New sandbox');
+const I = KD.icon, $ = s => document.querySelector(s);
+let sel = 'repo-dev', agent = 'Claude Code', where = 'this laptop', removed = [], useMe = true;
+
+function opts(list, cur) { return list.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join(''); }
+function drawSentence() {
+  const t = KD.byId(sel);
+  $('#sentence').innerHTML = `Start <span class="tok sc-user">${I('bot')}<select id="s-agent">${opts(['Claude Code', 'Codex', 'Gemini CLI', 'Goose', 'OpenCode'], agent)}</select></span>
+    on <span class="tok fixed sc-repo">${I('folder')}payments-api</span>
+    as <span class="tok sc-${t.scope}">${I(KD.SCOPES[t.scope].icon)}<select id="s-tpl">${['repo', 'user', 'org', 'builtin'].map(s => `<optgroup label="${KD.SCOPES[s].label}">${KD.templates.filter(x => x.scope === s).map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select></span>
+    on <span class="tok">${I('cpu')}<select id="s-where">${opts(['this laptop', 'team cluster'], where)}</select></span>`;
+  $('#s-agent').onchange = e => { agent = e.target.value; draw(); };
+  $('#s-tpl').onchange = e => { sel = e.target.value; removed = []; draw(); };
+  $('#s-where').onchange = e => { where = e.target.value; draw(); };
+}
+const item = (x, sec, extra) => {
+  const label = sec === 'files' ? x.path : sec === 'net' ? x.host : sec === 'creds' ? x.name : x.v;
+  const tag = sec === 'files' ? `<span class="tag ${x.mode}">${x.mode === 'rw' ? 'write' : 'read'}</span>` : sec === 'equip' ? `<span class="muted" style="font-size:10px;flex:none">${x.k}</span>` : '';
+  return `<div class="it sc-${x.src} ${extra || ''}" data-key="${x.key}">${extra && extra.includes('minus') ? '<span class="op" style="color:var(--danger)">−</span>' : '<span class="op">+</span>'}<span class="mono" title="${label}">${label}</span>${tag}</div>`;
+};
+const rule = t => `<div class="it rule">${I('lock')}<span>${t}</span></div>`;
+
+function draw() {
+  drawSentence();
+  const r = KD.resolve(sel, { removed, me: useMe }), t = r.t;
+  if (useMe === false || agent !== 'Claude Code') { const a = r.equip.find(e => e.k === 'Agent'); if (a) { a.v = agent; a.src = 'sandbox'; } else r.equip.unshift({ k: 'Agent', v: agent, src: 'sandbox', key: 'equip:Agent' }); }
+  $('#sumline').innerHTML = `<span>${KD.sentence(r)}</span>${r.clipped.length ? `<span class="scope sc-org">${I('lock')}${r.clipped.length} trimmed by company rules</span>` : ''}${removed.length ? `<span class="scope sc-sandbox">${removed.length} removed by you</span>` : ''}<span class="sp"></span><span class="muted" style="font-size:12px">Proven against Acme company rules v12 ✓</span>`;
+  $('#sw').classList.toggle('on', useMe);
+
+  const ORG = {
+    files: rule('Never ~/.ssh, ~/.aws, ~/.kube'),
+    net: rule('Closed unless listed') + r.net.filter(x => x.src === 'org').map(x => item(x, 'net')).join('') + rule('npm and PyPI only through the mirror'),
+    creds: r.creds.filter(x => x.src === 'org').map(x => item(x, 'creds')).join(''),
+    equip: r.equip.filter(x => x.src === 'org').map(x => item(x, 'equip')).join('') + rule('Up to 4 CPU · 8 GiB')
+  };
+  const cell = (sec, src) => {
+    if (src === 'org') return ORG[sec];
+    if (src === 'sandbox') {
+      const rm = r[sec].filter(x => x.removed).map(x => item(Object.assign({}, x, { src: 'sandbox' }), sec, 'minus')).join('');
+      const ag = sec === 'equip' ? r.equip.filter(x => x.src === 'sandbox').map(x => item(x, sec)).join('') : '';
+      return rm + ag + `<button class="add">+ ${sec === 'files' ? 'folder' : sec === 'net' ? 'host' : sec === 'creds' ? 'credential' : 'skill or tool'}</button>`;
+    }
+    const list = r[sec].filter(x => x.src === src);
+    return list.length ? list.map(x => item(x, sec, x.clip ? 'cut' : '')).join('') : '<div class="empty">—</div>';
+  };
+  const eff = sec => {
+    const list = r[sec];
+    if (!list.filter(x => !x.clip).length) return `<div class="empty">${sec === 'net' ? 'Nowhere — network closed' : sec === 'files' ? 'Nothing from your machine' : 'None'}</div>`;
+    return list.filter(x => !x.clip).map(x => {
+      const label = sec === 'files' ? x.path : sec === 'net' ? x.host : sec === 'creds' ? `${x.name} → ${x.where}` : x.v;
+      const tag = sec === 'files' ? `<span class="tag ${x.mode}">${x.mode === 'rw' ? 'write' : 'read'}</span>` : sec === 'equip' ? `<span class="muted" style="font-size:10px;flex:none">${x.k}</span>` : '';
+      const locked = x.src === 'org';
+      return `<div class="it sc-${x.src} ${x.removed ? 'cut' : ''} ${locked ? 'locked' : ''}" data-key="${x.key}" data-rm="${locked ? '' : 1}" title="From: ${KD.SCOPES[x.src].long}"><span class="sdot"></span><span class="mono">${label}</span>${tag}<span class="x">${I(locked ? 'lock' : x.removed ? 'check' : 'x')}</span></div>`;
+    }).join('');
+  };
+  const tplCol = t.scope === 'user' ? null : t.scope;
+  const cols = [
+    ['org', 'Company rules', 'Acme · Platform Security'],
+    [t.scope, 'Template', t.name + (t.ext ? ' ← ' + KD.byId(t.ext).name : '')],
+    ['user', 'My defaults', useMe ? 'Applied to everything you start' : 'Switched off'],
+    ['sandbox', 'This sandbox', 'Only here']
+  ];
+  const rows = [['files', 'folder', 'Files', 'Fixed until restart', 'fixed'], ['net', 'globe', 'Network', 'Live', 'live'], ['creds', 'key', 'Credentials', 'Never shown to agent', 'fixed'], ['equip', 'tool', 'Equipment', '', '']];
+  let h = `<div class="corner"></div>` + cols.map(([s, n, d], i) => `<div class="colh sc-${s} ${i === 2 && !useMe ? 'off' : ''}"><div class="n">${I(KD.SCOPES[s].icon)}${n}</div><div class="d" title="${d}">${d}</div></div>`).join('')
+    + `<div class="arrowcol"></div><div class="effh"><div class="n">${I('shield')}What the agent gets</div><div class="d sec" style="font-size:11px">Enforced by OpenShell</div></div>`;
+  rows.forEach(([sec, ic, name, tagText, tagCls], ri) => {
+    const last = ri === rows.length - 1 ? 'last-row' : '';
+    h += `<div class="rowh ${last}"><span class="t">${I(ic)}${name}</span>${tagText ? `<span class="tag ${tagCls}" style="align-self:flex-start">${tagText}</span>` : ''}</div>`;
+    cols.forEach(([s], i) => {
+      // when the template itself is user-scoped, "My defaults" column only shows default-layer items
+      let html = cell(sec, s);
+      if (i === 1 && t.scope === 'user') html = t[sec === 'equip' ? 'equip' : sec].length ? r[sec].filter(x => x.src === 'user' && (sec === 'equip' ? t.equip : t[sec]).some(o => (o.path || o.host || o.name || o.v) === (x.path || x.host || x.name || x.v))).map(x => item(x, sec, x.clip ? 'cut' : '')).join('') || '<div class="empty">—</div>' : '<div class="empty">—</div>';
+      if (i === 2 && t.scope === 'user') html = useMe ? r[sec].filter(x => x.src === 'user' && !(sec === 'equip' ? t.equip : t[sec]).some(o => (o.path || o.host || o.name || o.v) === (x.path || x.host || x.name || x.v))).map(x => item(x, sec)).join('') || '<div class="empty">—</div>' : '<div class="empty">—</div>';
+      h += `<div class="${last} ${i === 2 && !useMe ? 'colh off' : ''}" style="${i === 2 && !useMe ? 'border-top:0;background:none' : ''}">${html}</div>`;
+    });
+    h += `<div class="arrowcol ${last}">${I('arrow')}</div><div class="eff ${last}">${eff(sec)}</div>`;
+  });
+  $('#grid').innerHTML = h;
+
+  document.querySelectorAll('#grid .it[data-key]').forEach(el => {
+    el.onmouseenter = () => document.querySelectorAll(`#grid .it[data-key="${CSS.escape(el.dataset.key)}"]`).forEach(x => x.classList.add('hl'));
+    el.onmouseleave = () => document.querySelectorAll('#grid .it.hl').forEach(x => x.classList.remove('hl'));
+  });
+  document.querySelectorAll('#grid .eff .it[data-rm="1"]').forEach(el => el.onclick = () => { const k = el.dataset.key; removed = removed.includes(k) ? removed.filter(x => x !== k) : removed.concat(k); draw(); });
+  document.querySelectorAll('.add').forEach(b => b.onclick = () => KD.toast('Adding here asks for a one-line confirmation and is checked against company rules first'));
+  $('#go').innerHTML = I('play') + 'Start';
+  $('#cmd').textContent = `kdn start --template ${sel.replace(/^(repo|user|org|builtin)-/, '')} --agent ${agent.toLowerCase().split(' ')[0]}`;
+}
+$('#sw').onclick = () => { useMe = !useMe; draw(); };
+$('#go').onclick = () => KD.toast('Starting <b>' + agent + '</b> on payments-api as <b>' + KD.byId(sel).name + '</b>');
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Sandbox details</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+
+/* header — same order as the side panel: identity + state on the left, ways to open on the right */
+.head { position: relative; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 18px 32px 16px; border-bottom: 1px solid var(--kd-border); background: linear-gradient(180deg, #0d1b2e, #0a1524); }
+.back { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--kd-text-muted); text-decoration: none; border: 1px solid transparent; }
+.back:hover { border-color: var(--kd-border); color: var(--kd-text-primary); } .back svg.i { transform: rotate(180deg); }
+.av { width: 44px; height: 44px; border-radius: 12px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); display: grid; place-items: center; flex: none; } .av img { width: 30px; height: 30px; border-radius: 7px; }
+.id { min-width: 0; } .id-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.id h1 { font-size: 21px; letter-spacing: -.01em; }
+.id p { display: flex; align-items: center; gap: 8px; color: var(--kd-text-secondary); font-size: 12px; margin-top: 3px; } .id p svg.i { width: 12px; color: var(--kd-text-muted); }
+.id p .sep { color: var(--kd-border); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.up { font-size: 12px; color: var(--kd-text-muted); }
+.lb { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); border: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.lb svg.i { width: 12px; height: 12px; } .lb:hover { color: var(--kd-text-primary); border-color: var(--kd-accent-dim); } .lb.stop:hover { color: var(--danger); border-color: var(--danger); }
+.acts { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.split { display: flex; position: relative; }
+.split .btn { border-radius: 8px 0 0 8px; height: 38px; } .split .caret { width: 38px; padding: 0; justify-content: center; border-radius: 0 8px 8px 0; border-left: 1px solid rgba(13, 27, 46, .35); } .split .caret svg.i { width: 13px; }
+.morew { position: relative; } .more-b { width: 38px; height: 38px; padding: 0; justify-content: center; }
+.dd { position: absolute; top: calc(100% + 6px); right: 0; min-width: 230px; z-index: 30; background: #0c1626; border: 1px solid var(--kd-accent-dim); border-radius: 10px; padding: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
+.dd h6 { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--kd-text-muted); padding: 4px 8px; font-weight: 700; }
+.dd button, .dd a { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; text-align: left; color: var(--kd-text-primary); text-decoration: none; }
+.dd button:hover, .dd a:hover { background: var(--kd-bg-card); } .dd svg.i { width: 14px; color: var(--kd-text-muted); }
+.dd small { margin-left: auto; color: var(--kd-text-muted); font-size: 11px; } .dd .ck { margin-left: auto; color: var(--kd-accent); display: flex; } .dd .ck svg.i { color: inherit; }
+.dd .danger { color: var(--danger); } .dd .danger svg.i { color: inherit; } .dd hr { border: 0; border-top: 1px solid var(--kd-border); margin: 4px 2px; }
+.tool-ic { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 9px; font-weight: 800; background: var(--kd-surface-2); color: var(--kd-text-secondary); flex: none; }
+
+/* one strip for the one thing that needs a decision, visible on every section */
+.attn { display: flex; align-items: center; gap: 14px; padding: 12px 32px; font-size: 13px; border-bottom: 1px solid #5a4410; background: #2a2008; }
+.attn a.btn { text-decoration: none; } .attn.info { background: color-mix(in srgb, var(--kd-accent) 8%, var(--kd-bg)); border-bottom-color: color-mix(in srgb, var(--kd-accent) 30%, transparent); } .attn.info .ai { background: color-mix(in srgb, var(--kd-accent) 16%, transparent); color: var(--kd-accent); }
+.attn.err { background: #2a1010; border-bottom-color: #5a1f1f; }
+.attn .ai { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(251, 191, 36, .16); color: #fbbf24; flex: none; } .attn.err .ai { background: rgba(248, 113, 113, .16); color: var(--danger); }
+.attn b { color: var(--kd-text-primary); } .attn span.m { color: var(--kd-text-secondary); } .attn .sp { flex: 1; } .attn .btn { height: 30px; font-size: 12px; }
+
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; }
+/* centre: the terminal, plus any detail opened next to it */
+.center { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #050a12; }
+.ctabs { flex: none; display: flex; align-items: stretch; height: 38px; background: #08101c; border-bottom: 1px solid var(--kd-border); padding-left: 6px; overflow-x: auto; }
+.ctab { display: inline-flex; align-items: center; gap: 7px; padding: 0 10px 0 12px; font-size: 12.5px; color: var(--kd-text-secondary); border-right: 1px solid var(--kd-border); border-top: 2px solid transparent; white-space: nowrap; }
+.ctab:hover { color: var(--kd-text-primary); } .ctab.on { background: #050a12; color: var(--kd-text-primary); border-top-color: var(--kd-accent); }
+.ctab img { width: 15px; height: 15px; border-radius: 4px; } .ctab svg.i { width: 13px; height: 13px; color: var(--kd-text-muted); }
+.ctab .x { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; opacity: .55; } .ctab .x:hover { opacity: 1; background: var(--kd-bg-card); } .ctab .x svg.i { width: 11px; height: 11px; }
+.ctab .live { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; } .ctab .live.need { background: #fbbf24; } .ctab .live.err { background: #f87171; }
+.ctabs .add { padding: 0 12px; color: var(--kd-text-muted); display: grid; place-items: center; } .ctabs .add:hover { color: var(--kd-text-primary); } .ctabs .add svg.i { width: 14px; height: 14px; }
+.ctabs .sp { flex: 1; } .ctabs .pop { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 11.5px; color: var(--kd-text-muted); } .ctabs .pop:hover { color: var(--kd-text-primary); } .ctabs .pop svg.i { width: 12px; height: 12px; }
+.cbody { flex: 1; min-height: 0; overflow: auto; }
+.cbody.doc { background: var(--kd-bg); }
+.tty { padding: 16px 22px 10px; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: #c6d3e6; }
+.tty .u { color: var(--kd-text-primary); margin: 2px 0 12px; display: flex; gap: 10px; } .tty .u::before { content: '›'; color: var(--kd-accent); font-weight: 700; }
+.tty .a { color: #c6d3e6; margin: 0 0 10px 0; padding-left: 18px; position: relative; } .tty .a::before { content: '●'; position: absolute; left: 0; color: #e8a27c; font-size: 10px; top: 2px; }
+.tty .tool { margin: 0 0 10px 18px; padding: 6px 10px; border-left: 2px solid #1e3352; color: #8ea3bf; } .tty .tool b { color: #b8c7dc; font-weight: 600; } .tty .tool .o { display: block; color: #7d90aa; }
+.tty .tool.fail { border-left-color: #7f1d1d; } .tty .tool.fail .o { color: #fca5a5; } .tty .tool.ok .o { color: #7ee2a8; }
+.tty .wait { margin: 4px 0 10px 18px; padding: 10px 12px; border-radius: 8px; border: 1px solid #5a4410; background: #1d1606; color: #fcd34d; display: flex; align-items: center; gap: 10px; font-family: var(--font, inherit); }
+.tty .wait.err { border-color: #5a1f1f; background: #1d0b0b; color: #fca5a5; } .tty .wait svg.i { width: 14px; height: 14px; } .tty .wait .sp { flex: 1; } .tty .wait .btn { height: 26px; font-size: 11.5px; font-family: Inter, system-ui, sans-serif; } .tty .wait span { font-family: Inter, system-ui, sans-serif; font-size: 13px; } .tty .wait b { color: #fde68a; }
+.prompt { flex: none; margin: 0 16px 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid #1e3352; background: #0a1424; font-family: var(--mono); font-size: 12.5px; color: var(--kd-text-muted); }
+.prompt b { color: var(--kd-accent); } .prompt .cur { width: 8px; height: 16px; background: var(--kd-accent); animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
+.prompt .hint { margin-left: auto; font-size: 11px; }
+.shell { padding: 16px 22px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: #b8c7dc; white-space: pre-wrap; }
+/* right panel */
+aside.right { border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.rtabs { flex: none; display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--kd-border); }
+.rtabs button { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; font-size: 12.5px; font-weight: 600; color: var(--kd-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.rtabs button.on { color: var(--kd-text-primary); border-bottom-color: var(--kd-accent); } .rtabs .dot { width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; } .rtabs .dot.err { background: #f87171; }
+.rbody { flex: 1; min-height: 0; overflow: auto; padding: 14px 14px 24px; }
+.rbody .box { margin-bottom: 12px; } .rbody .box-h { padding: 10px 14px; } .rbody .task { padding: 12px 14px; } .rbody .task .q { font-size: 13.5px; }
+.rbody .tl { padding: 8px 14px 4px; } .rbody .now { padding: 10px 14px; }
+.rbody .chg .f { padding: 7px 14px; } .rbody .prline { padding: 10px 14px; flex-wrap: wrap; }
+.rlink { display: block; padding: 9px 14px; font-size: 12px; color: var(--kd-accent); border-top: 1px solid var(--kd-border); text-align: left; width: 100%; }
+.sbcw { padding: 2px 2px 16px; }
+.rlink:hover { background: color-mix(in srgb, var(--kd-accent) 6%, transparent); }
+/* one row of tabs instead of a second sidebar (Dec 3) */
+.nav2 { flex: none; padding: 0 28px; border-bottom: 1px solid var(--kd-border); }
+.nav2 .t1 { display: flex; gap: 2px; }
+.nav2 .t1 button { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--kd-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.nav2 .t1 button:hover { color: var(--kd-text-primary); } .nav2 .t1 button.on { color: var(--kd-text-primary); border-bottom-color: var(--kd-accent); }
+.nav2 .dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; } .nav2 .dot.err { background: #f87171; }
+.nav2 .t2 { display: flex; gap: 4px; padding: 8px 0 10px; }
+.nav2 .t2 button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; color: var(--kd-text-secondary); border: 1px solid transparent; }
+.nav2 .t2 button svg.i { width: 13px; height: 13px; color: var(--kd-text-muted); } .nav2 .t2 button:hover { color: var(--kd-text-primary); background: var(--kd-bg-card); }
+.nav2 .t2 button.on { color: var(--kd-text-primary); border-color: color-mix(in srgb, var(--kd-accent) 45%, transparent); background: color-mix(in srgb, var(--kd-accent) 10%, transparent); } .nav2 .t2 button.on svg.i { color: var(--kd-accent); }
+.nav2 .t2 .c { font-size: 11px; color: var(--kd-text-muted); } .body > .pane { flex: 1; min-height: 0; }
+.nav { border-right: 1px solid var(--kd-border); padding: 14px 12px; background: var(--kd-bg-subtle); overflow: auto; }
+.nav h6 { font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--kd-text-muted); font-weight: 700; padding: 12px 12px 6px; }
+.nav h6:first-child { padding-top: 4px; }
+.nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: var(--kd-text-secondary); text-align: left; margin-bottom: 1px; }
+.nav button svg.i { width: 15px; height: 15px; } .nav button:hover { background: var(--kd-bg-card); color: var(--kd-text-primary); }
+.nav button.on { background: color-mix(in srgb, var(--kd-accent) 12%, transparent); color: var(--kd-text-primary); font-weight: 600; } .nav button.on svg.i { color: var(--kd-accent); }
+.nav .c { margin-left: auto; font-size: 11px; color: var(--kd-text-muted); font-weight: 400; } .nav .dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; } .nav .dot.err { background: var(--danger); }
+
+.pane { padding: 28px 36px 48px; }
+.wrap { max-width: 1080px; }
+.sh { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.sh .si { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--kd-accent) 12%, transparent); color: var(--kd-accent); flex: none; } .sh .si svg.i { width: 19px; height: 19px; }
+.sh h2 { font-size: 19px; display: flex; align-items: center; gap: 10px; } .sh p { color: var(--kd-text-secondary); margin-top: 3px; max-width: 640px; }
+.sh .ra { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.tag.big { height: 20px; font-size: 10px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.box { border: 1px solid var(--kd-border); border-radius: 14px; background: var(--kd-bg-card); }
+.box-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--kd-border); }
+.box-h b { font-size: 13.5px; } .box-h .sp { flex: 1; }
+.vsw { display: flex; padding: 2px; border-radius: 7px; background: var(--kd-bg); border: 1px solid var(--kd-border); }
+.vsw button { height: 24px; padding: 0 10px; border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--kd-text-secondary); } .vsw button.on { background: var(--kd-accent); color: var(--kd-on-accent); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--kd-border); overflow: hidden; }
+.tile { display: flex; flex-direction: column; gap: 10px; padding: 16px; text-align: left; background: var(--kd-bg-card); min-height: 118px; }
+.tile:hover { background: color-mix(in srgb, var(--kd-accent) 5%, var(--kd-bg-card)); }
+.tile.wide { grid-column: 1 / -1; min-height: 0; }
+.tile-h { display: flex; align-items: center; gap: 10px; } .tile-h svg.i { width: 16px; height: 16px; color: var(--kd-accent); }
+.tile-h b { font-size: 13px; } .tile-h .s { color: var(--kd-text-secondary); font-size: 12px; margin-left: auto; } .tile-h .s em { font-style: normal; color: var(--sc-org); margin-left: 6px; }
+.tile .its { display: flex; flex-wrap: wrap; gap: 5px; }
+.hp { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 5px; background: var(--kd-bg); border: 1px solid var(--kd-border); border-left: 3px solid var(--sc); color: var(--kd-text-primary); max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp.w { color: #ffd08a; } .tile .mo { font-size: 11px; color: var(--kd-text-muted); align-self: center; }
+.mapw { padding: 18px 24px 22px; }
+.legend { display: flex; gap: 6px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--kd-border); font-size: 11px; color: var(--kd-text-muted); flex-wrap: wrap; }
+
+.side .box { margin-bottom: 16px; }
+.kv { padding: 6px 16px 10px; }
+.kv .r { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--kd-border); font-size: 12.5px; } .kv .r:last-child { border-bottom: 0; }
+.kv .r > span:first-child { width: 78px; color: var(--kd-text-muted); font-size: 12px; flex: none; }
+.kv .r .v { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; } .kv .r .v.wr { flex-wrap: wrap; } .kv .r .v img { width: 18px; height: 18px; border-radius: 4px; } .kv .r .v > svg.i { width: 14px; color: var(--kd-text-muted); }
+.kv .r .v small { color: var(--kd-text-muted); font-size: 11px; display: block; }
+.kv a.x { color: var(--kd-accent); text-decoration: none; font-size: 11.5px; font-weight: 600; white-space: nowrap; } .kv a.x.ch { color: #fbbf24; }
+.ev-mini { padding: 4px 16px 12px; }
+.ev-mini .e { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; font-size: 12px; } .ev-mini .e .mono { color: var(--kd-text-secondary); font-size: 11.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k { font-weight: 700; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; width: 58px; flex: none; } .k.ok { color: #7ee2a8; } .k.no { color: var(--danger); } .k.ask { color: #fbbf24; }
+.link { display: block; padding: 10px 16px; border-top: 1px solid var(--kd-border); color: var(--kd-accent); font-size: 12px; font-weight: 600; text-decoration: none; }
+
+/* section lists */
+.list { border: 1px solid var(--kd-border); border-radius: 14px; background: var(--kd-bg-card); overflow: hidden; max-width: 860px; }
+.lh { padding: 9px 16px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); font-weight: 700; background: var(--kd-bg-subtle); border-bottom: 1px solid var(--kd-border); }
+.li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--kd-border); font-size: 13px; position: relative; } .li:last-child { border-bottom: 0; }
+.li:hover { background: color-mix(in srgb, var(--kd-accent) 4%, transparent); }
+.li .lic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--kd-bg); border: 1px solid var(--kd-border); border-left: 3px solid var(--sc); color: var(--sc); flex: none; font-weight: 800; }
+.li .lic svg.i, .li .lic .ki svg.i { width: 15px; height: 15px; }
+.li .t { flex: 1; min-width: 0; } .li .t .mono { font-size: 12.5px; color: var(--kd-text-primary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .t small { color: var(--kd-text-muted); font-size: 11.5px; display: block; margin-top: 1px; }
+.li .ky { color: var(--kd-text-muted); display: inline-flex; gap: 4px; align-items: center; font-size: 11px; } .li .ky svg.i { width: 12px; }
+.li .ia { display: flex; gap: 4px; opacity: 0; transition: opacity .12s; width: 30px; } .li:hover .ia { opacity: 1; }
+.li .ia .lb { padding: 0 7px; }
+.li .lockr { display: inline-flex; align-items: center; justify-content: center; width: 30px; color: var(--sc-org); } .li .lockr svg.i { width: 12px; }
+.li.clip .t .mono { text-decoration: line-through; color: var(--kd-text-muted); } .li.clip .t small { color: var(--sc-org); }
+.li.pend { background: #2a2008; } .li.pend .t small { color: #fbbf24; }
+.addrow { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.addrow .muted { font-size: 12px; }
+
+.agent-hero { display: flex; align-items: center; gap: 18px; padding: 20px; }
+.agent-hero img { width: 56px; height: 56px; border-radius: 14px; }
+.agent-hero b { font-size: 18px; display: block; } .agent-hero p { color: var(--kd-text-secondary); margin-top: 2px; }
+.ev { display: grid; grid-template-columns: 76px 84px 1fr auto; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--kd-border); font-size: 12.5px; align-items: center; } .ev:last-child { border-bottom: 0; }
+.ev .t { color: var(--kd-text-muted); font-size: 12px; } .ev .mono { color: var(--kd-text-primary); font-size: 12px; } .ev small { color: var(--kd-text-muted); font-size: 11px; }
+.fchips { display: flex; gap: 6px; margin-bottom: 12px; }
+.fchip { height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); } .fchip b { color: var(--kd-text-muted); margin-left: 4px; }
+.fchip.on { border-color: var(--kd-accent); color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 10%, transparent); }
+.cb { width: 16px; height: 16px; border-radius: 4px; background: var(--kd-accent); display: grid; place-items: center; color: var(--kd-on-accent); flex: none; } .cb svg.i { width: 11px; stroke-width: 3; }
+
+/* overview: the work first */
+.task { padding: 18px 20px; }
+.task .q { font-size: 16px; line-height: 1.45; color: var(--kd-text-primary); font-weight: 500; }
+.task .by { margin-top: 8px; font-size: 11.5px; color: var(--kd-text-muted); display: flex; gap: 8px; align-items: center; }
+.now { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--kd-border); font-size: 13px; }
+.now .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); animation: pl 1.6s infinite; flex: none; }
+@keyframes pl { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 8%, transparent); } }
+.now b { font-weight: 600; } .now span.muted { margin-left: auto; font-size: 12px; }
+.tl { padding: 6px 20px 14px; }
+.tl .e { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; position: relative; padding: 8px 0; }
+.tl .e::before { content: ''; position: absolute; left: 12px; top: 34px; bottom: -8px; width: 2px; background: var(--kd-border); }
+.tl .e:last-child::before { display: none; }
+.tl .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--kd-bg); border: 1px solid var(--kd-border); color: var(--kd-text-secondary); z-index: 1; }
+.tl .ic svg.i { width: 12px; height: 12px; }
+.tl .e.wait .ic { border-color: #fbbf24; color: #fbbf24; background: #2a2008; } .tl .e.fail .ic { border-color: var(--danger); color: var(--danger); background: #2a1010; } .tl .e.done .ic { border-color: #4ade80; color: #4ade80; background: #0c2a1e; }
+.tl b { font-size: 13px; font-weight: 600; display: block; } .tl small { color: var(--kd-text-muted); font-size: 12px; } .tl .when { font-size: 11.5px; color: var(--kd-text-muted); padding-top: 4px; }
+.chg { padding: 4px 0 6px; }
+.chg .f { display: flex; align-items: center; gap: 10px; padding: 8px 20px; font-size: 12.5px; }
+.chg .f:hover { background: color-mix(in srgb, var(--kd-accent) 4%, transparent); }
+.chg .f .mono { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--kd-text-primary); font-size: 12px; }
+.chg .add { color: #4ade80; font-family: var(--mono); font-size: 11.5px; } .chg .del { color: var(--danger); font-family: var(--mono); font-size: 11.5px; width: 34px; text-align: right; }
+.chg .bar { display: flex; gap: 1px; } .chg .bar i { width: 7px; height: 7px; border-radius: 1px; background: var(--kd-border); } .chg .bar i.a { background: #4ade80; } .chg .bar i.d { background: var(--danger); }
+.prline { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--kd-border); font-size: 12.5px; }
+.prline .sp { flex: 1; }
+.term { margin: 0; padding: 14px 18px; font-family: var(--mono); font-size: 11.5px; line-height: 1.7; color: #b8c7dc; background: #050a12; border-radius: 0 0 14px 14px; white-space: pre-wrap; }
+.term .p { color: var(--kd-accent); } .term .er { color: #fca5a5; } .term .ok { color: #7ee2a8; }
+.cfg .r2 { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px dashed var(--kd-border); font-size: 12.5px; width: 100%; text-align: left; }
+.cfg .r2:hover { background: color-mix(in srgb, var(--kd-accent) 5%, transparent); }
+.cfg .r2 svg.i { width: 14px; color: var(--kd-text-muted); } .cfg .r2 b { font-weight: 600; width: 86px; } .cfg .r2 span { color: var(--kd-text-secondary); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cfg .r2 em { font-style: normal; color: var(--sc-org); font-size: 11px; }
+.cfg .r2 .cv { width: 12px; color: var(--kd-text-muted); transform: rotate(-90deg); }
+.mapveil { position: fixed; inset: 30px 0 26px 80px; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(5, 10, 18, .78); }
+.mapveil.on { display: flex; } .mapcard { width: 560px; max-height: 90%; overflow: auto; border-radius: 16px; border: 1px solid var(--kd-border); background: var(--kd-bg-subtle); padding: 18px 22px 22px; }
+.mapcard .mh { display: flex; align-items: center; margin-bottom: 12px; } .mapcard .mh b { font-size: 15px; } .mapcard .mh button { margin-left: auto; }
+
+/* real terminal look */
+.center { background: #000; } .ctabs { background: #0c0c0c; border-bottom-color: #1f1f1f; } .ctab { border-right-color: #1f1f1f; } .ctab.on { background: #000; }
+.cbody.tterm { background: #000; }
+.tterm .tty { padding: 12px 16px 16px; font-family: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace; font-size: 13px; line-height: 1.5; color: #d4d4d4; white-space: pre-wrap; }
+.tterm .tty > div { min-height: 1.5em; } .tterm b { color: #fff; font-weight: 600; }
+.tterm .g { color: #4ec96d; } .tterm .b { color: #5c9cf5; } .tterm .m { color: #c678dd; } .tterm .o { color: #d98b5f; } .tterm .r { color: #f2665e; } .tterm .dim { color: #7a7a7a; }
+.tterm .you { color: #fff; } .tterm .out { color: #9a9a9a; } .tterm .out.g { color: #4ec96d; } .tterm .out.r { color: #f2665e; }
+.tterm .kl { color: #e5c07b; }
+.tterm .kbox { margin: 6px 0 6px 2px; padding: 6px 12px 8px; border: 1px solid #e5c07b; color: #d4d4d4; max-width: 680px; }
+.tterm .kbox.err { border-color: #f2665e; } .tterm .kbox.info { border-color: #4a4a4a; } .tterm .kbox.info .kh { color: #9a9a9a; } .tterm .kbox.info .keys button:first-child span { background: #d4d4d4; } .tterm .kbox .kh { color: #e5c07b; margin-bottom: 2px; } .tterm .kbox.err .kh { color: #f2665e; }
+.tterm .keys { display: flex; gap: 18px; margin-top: 6px; } .tterm .keys button { font: inherit; color: #d4d4d4; padding: 0; background: none; } .tterm .keys button:hover { color: #fff; text-decoration: underline; }
+.tterm .keys button span { display: inline-block; padding: 0 5px; margin-right: 4px; background: #d4d4d4; color: #000; font-weight: 700; } .tterm .keys button:first-child span { background: #e5c07b; }
+.tterm .inp { color: #fff; margin-top: 4px; } .tterm .foot { font-size: 12px; }
+.tterm .cur { display: inline-block; width: .6em; height: 1.15em; background: #d4d4d4; vertical-align: -.2em; animation: blink 1s steps(1) infinite; }
+
+/* full-height right panel, like an IDE (Dec 3) */
+.main > .topbar { display: none; }
+.page.full { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
+.page.full > .headw { grid-column: 1; grid-row: 1; display: flex; align-items: center; border-bottom: 1px solid var(--kd-border); background: linear-gradient(180deg, #0d1b2e, #0a1524); padding-right: 16px; position: relative; z-index: 5; }
+.page.full .head { flex: 1; min-width: 0; border-bottom: 0; background: none; padding: 14px 16px 12px 24px; }
+.page.full > .center { grid-column: 1; grid-row: 2; }
+.page.full > aside.right { grid-column: 2; grid-row: 1 / span 2; }
+.page.full.rp-off { grid-template-columns: minmax(0, 1fr); }
+#rpslot .rp-tg { margin-left: 4px; }
+.page.full .head { gap: 12px; }
+.page.full .av { width: 34px; height: 34px; border-radius: 9px; } .page.full .av img { width: 22px; height: 22px; }
+.page.full .id { flex: 1; min-width: 0; } .page.full .id-top { flex-wrap: nowrap; gap: 8px; } .page.full .id h1 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page.full .id-top .up { white-space: nowrap; } .page.full .id p { white-space: nowrap; overflow: hidden; }
+.page.full .acts { flex: none; gap: 6px; } .page.full .acts .btn { height: 32px; font-size: 12.5px; } .page.full .acts .split .btn:first-child { padding: 0 12px; }
+.page.full .back { flex: none; }
+aside.right .rtabs { height: 52px; align-items: flex-end; background: #0a1524; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page full">
+    <div class="headw"><div class="head" id="head"></div><span id="rpslot"></span></div>
+    <div id="attn" hidden></div>
+    <div class="center"><div class="ctabs" id="ctabs"></div><div class="cbody" id="cbody"></div></div>
+    <aside class="right"><div class="rtabs" id="rtabs"></div><div class="rbody" id="rbody"></div></aside>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script src="assets/views.js"></script>
+<script>
+const I = KD.icon, $ = q => document.querySelector(q);
+KD_FRESH(new URLSearchParams(location.search).get('n'));
+const s = KD_SB.find(x => x.n === new URLSearchParams(location.search).get('n')) || KD_SB[0];
+KD.mount('S', s.n, 'st');
+const t = KD.byId(s.t), r = KD_B(s), c = KD_ST[s.st], live = s.st === 'need' || s.st === 'run';
+const ok = a => a.filter(x => !x.clip);
+const tools = r.equip.filter(e => ['Skill', 'MCP', 'Knowledge'].includes(e.k)), img = r.equip.filter(e => ['Image', 'Size', 'Port'].includes(e.k));
+const agentImg = `assets/agents/${s.agent.toLowerCase().replace(/ /g, '-')}.png`;
+const TOOLS = [['vscode', 'VS Code', 'VS'], ['orca', 'Orca', 'OR'], ['herdr', 'HerdR', 'HR'], ['window', 'A separate window', 'term']];
+const tIcon = x => x[2] === 'term' ? I('term') : `<span class="tool-ic">${x[2]}</span>`;
+const from = x => KD.scopeChip(x.src);
+let openWith = 'kaiden', menu = null, tab = (location.hash || '#overview').slice(1), ovView = 'summary', evf = 'all', resolved = false;
+try { openWith = localStorage.getItem('kd-open-with') || 'vscode'; } catch (e) { /* storage unavailable */ } if (!TOOLS.find(x => x[0] === openWith)) openWith = 'vscode';
+
+const EV = [['2 min', 'no', 'node', 'sentry.io:443', 'not in the allowed list · the agent continued'], ['4 min', 'ok', 'npm', 'artifactory.acme.dev', '212 requests'], ['6 min', 'no', 'curl', 'pastebin.com:443', 'not in the allowed list'], ['9 min', 'ok', 'git', 'github.com', 'push refused: read-only credential'], ['12 min', 'ok', 'claude', 'aiplatform.googleapis.com', '87 requests'], ['14 min', 'ok', 'kaiden', 'sandbox started', `from ${t.name} v${s.v}`]];
+
+/* ---------- header ---------- */
+function head() {
+  const ow = TOOLS.find(x => x[0] === openWith);
+  $('#head').innerHTML = `<a class="back" href="${KD.backTo().href}" title="${KD.backTo().label}">${I('arrow')}</a>
+    <div class="av" title="${s.agent}"><img src="${agentImg}" alt=""></div>
+    <div class="id"><div class="id-top"><h1>${s.n}</h1><span class="pill" style="--c:${c[1]}"><span class="d"></span>${c[0]}</span><span class="up">${s.up ? 'up ' + s.up : s.when}</span>
+      ${live ? `<button class="lb stop" data-l="stop" title="Stop the sandbox. Files and settings are kept.">${I('stop')}Stop</button>` : `<button class="lb" data-l="start">${I('play')}Start</button>`}</div>
+      <p>${s.generic ? `${I('folder')}No project · scratch workspace` : `${I('folder')}${s.repo}<span class="sep">·</span>${I('branch')}${s.br}`}<span class="sep">·</span>${s.agent}</p></div>
+    <div class="acts"><div class="split"><button class="btn primary" data-m="open">${I('arrow')}Open with</button><button class="btn primary caret" data-m="open" title="Open with…">${I('chev')}</button>
+      ${menu === 'open' ? `<div class="dd"><h6>Open with</h6>${TOOLS.slice(0, 3).map(x => `<button data-ow="${x[0]}">${tIcon(x)}${x[1]}${x[0] === openWith ? '<small>last used</small>' : ''}</button>`).join('')}<hr><button data-ow="window">${I('term')}Pop out the terminal</button><button data-x="tools">${I('gear')}Manage tools…<small>Settings</small></button></div>` : ''}</div>
+      <div class="morew"><button class="btn more-b" data-m="more" title="More">⋯</button>
+      ${menu === 'more' ? `<div class="dd"><button data-x="restart">${I('play')}Restart</button><a href="st-new-sandbox.html?t=${s.t}&repo=${s.repo ? encodeURIComponent(s.repo) : 'none'}&from=${s.n}">${I('copy')}Clone</a><a href="#" data-newtpl="1" data-sb="${s.n}" data-project="${s.repo || ''}">${I('layers')}Save as template…</a><hr><button class="danger" data-x="delete">${I('x')}Delete sandbox…</button></div>` : ''}</div></div>`;
+  const msg = { stop: `Stopping <b>${s.n}</b> — its files and settings are kept`, start: `Starting <b>${s.n}</b>`, tools: 'Settings → Tools: add Orca, HerdR or any tool that can attach to a sandbox', restart: `Restarting <b>${s.n}</b>`, delete: 'Delete — a confirmation would follow' };
+  document.querySelectorAll('#head [data-m]').forEach(b => b.onclick = e => { e.stopPropagation(); menu = menu === b.dataset.m ? null : b.dataset.m; head(); });
+  document.querySelectorAll('#head [data-ow]').forEach(b => b.onclick = e => { e.stopPropagation(); openWith = b.dataset.ow; try { localStorage.setItem('kd-open-with', openWith); } catch (x) { /* ignore */ } menu = null; head(); KD.toast(`Opening <b>${s.n}</b> in ${TOOLS.find(x => x[0] === openWith)[1]}`); });
+  document.querySelectorAll('#head [data-open]').forEach(b => b.onclick = () => KD.toast(`Opening <b>${s.n}</b> in ${ow[1]}`));
+  document.querySelectorAll('#head [data-l], #head [data-x]').forEach(b => b.onclick = e => { e.stopPropagation(); menu = null; head(); KD.toast(msg[b.dataset.l || b.dataset.x]); });
+}
+document.addEventListener('click', () => { if (menu) { menu = null; head(); } });
+
+/* ---------- the one thing that needs a decision ---------- */
+let firstSeen = false;
+function attn() {
+  const el = $('#attn');
+  /* D-86: the first sandbox says where its project came from, once */
+  if (s.firstRun && !firstSeen) { const m = window.KD_MADE, pr = s.repo ? s.repo.split('/')[1] : '', where = m.kind === 'git' ? (m.url || '').replace(/^https:\/\//, '') : m.path;
+    el.innerHTML = `<div class="attn info"><span class="ai">${I('layers')}</span><span>${pr ? `<b>${pr} is now a project in Kaiden</b> <span class="m">· made from <span class="mono">${where}</span> when this sandbox started. Nothing was written to the ${m.kind === 'git' ? 'repository' : 'folder'}. Your next sandbox starts from the project, with ${m.tname || 'the same setup'} and ${s.agent}.</span>` : `<b>Your first sandbox is running</b> <span class="m">· in an empty workspace, under <i>No project</i>.</span>`}</span><span class="sp"></span>${pr ? `<a class="btn" href="st-sandboxes.html?first=1&project=${encodeURIComponent(s.repo)}">Open the project</a>` : ''}<button class="btn" data-fs="1">Got it</button></div>`;
+    el.querySelector('[data-fs]').onclick = () => { firstSeen = true; attn(); }; return; }
+  if (resolved || (!s.pending && !s.err)) { el.innerHTML = ''; return; }
+  el.innerHTML = s.pending
+    ? `<div class="attn"><span class="ai">${I('globe')}</span><span><b>The agent wants to reach <span class="mono">${s.pending}</span></b> <span class="m">· asked by <span class="mono">node</span> during <span class="mono">npm test</span>, 2 min ago · allowed by company rules</span></span><span class="sp"></span><button class="btn primary" data-a="allow">Allow…</button><button class="btn" data-a="block">Keep blocked</button></div>`
+    : `<div class="attn err"><span class="ai">${I('ban')}</span><span><b>Stopped on a company rule</b> <span class="m">· <span class="mono">registry.npmjs.org</span> is not reachable; packages are published through the Acme mirror</span></span><span class="sp"></span><button class="btn" data-a="log">View activity</button><button class="btn" data-a="restart">Restart</button></div>`;
+  el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    if (b.dataset.a === 'log') return openDoc('activity');
+    KD.toast({ allow: 'Allowed. Choose where to remember it: this sandbox, your template, or propose to the repository', block: 'sentry.io stays blocked', restart: `Restarting <b>${s.n}</b>` }[b.dataset.a]);
+    resolved = true; attn(); draw();
+  });
+}
+
+/* ---------- layout: the terminal in the centre, the information on the right ---------- */
+const CONFIG_IDS = ['agent', 'files', 'network', 'credentials', 'tools', 'image'];
+const DOCS = { agent: ['bot', 'Agent'], files: ['folder', 'Files'], network: ['globe', 'Network'], credentials: ['key', 'Credentials'], tools: ['tool', 'Tools'], image: ['box', 'Image'], activity: ['term', 'Activity'], template: ['layers', 'Template'], diff: ['file', 'Changes'] };
+const h0 = (location.hash || '').slice(1);
+let ctab = DOCS[h0] ? h0 : 'agentTty', docs = DOCS[h0] ? [h0] : [], shells = 0, rtab = ['overview', 'config', 'activity', 'template'].includes(h0) ? h0 : 'overview';
+function openDoc(id) { if (!docs.includes(id)) docs.push(id); ctab = id; history.replaceState(null, '', '#' + id); draw(); $('#cbody').scrollTop = 0; }
+function closeDoc(id) { docs = docs.filter(d => d !== id); if (ctab === id) ctab = 'agentTty'; history.replaceState(null, '', location.pathname + location.search); draw(); }
+function draw() { tabs(); center(); side(); }
+function dotFor(id) { return false ? '' : (id === 'template' && (s.latest || s.changes)) ? '<span class="dot"></span>' : ''; }
+function tabs() {
+  const agentShort = s.agent.toLowerCase().split(' ')[0];
+  $('#ctabs').innerHTML = `<button class="ctab ${ctab === 'agentTty' ? 'on' : ''}" data-ct="agentTty"><img src="${agentImg}" alt="">${agentShort}<span class="live ${s.st === 'need' && !resolved ? 'need' : ''}" title="${s.st === 'need' && !resolved ? 'Waiting for you (reported through ACP)' : live ? 'Session running' : 'Stopped'}"></span></button>`
+    + Array.from({ length: shells }, (_, k) => `<button class="ctab ${ctab === 'sh' + k ? 'on' : ''}" data-ct="sh${k}">${I('term')}shell ${k + 1}<span class="x" data-cx="sh${k}">${I('x')}</span></button>`).join('')
+    + docs.map(d => `<button class="ctab ${ctab === d ? 'on' : ''}" data-ct="${d}">${I(DOCS[d][0])}${DOCS[d][1]}<span class="x" data-cx="${d}" title="Close">${I('x')}</span></button>`).join('')
+    + `<button class="add" data-shell="1" title="New shell in this sandbox">${I('plus')}</button><span class="sp"></span><button class="pop" data-pop="1" title="Open this terminal in its own window">${I('arrow')}Pop out</button>`;
+  document.querySelectorAll('[data-ct]').forEach(b => b.onclick = e => { if (e.target.closest('[data-cx]')) return; ctab = b.dataset.ct; draw(); });
+  document.querySelectorAll('[data-cx]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.cx; if (id.startsWith('sh')) { shells--; ctab = 'agentTty'; draw(); } else closeDoc(id); });
+  $('[data-shell]').onclick = () => { shells++; ctab = 'sh' + (shells - 1); draw(); };
+  $('[data-pop]').onclick = () => KD.toast(`<b>${s.n}</b>'s terminal opens in its own window; this tab shows it is popped out`);
+}
+/* a real terminal: shell prompt, the agent's own output, Kaiden's prompts as text with keys */
+function transcript() {
+  const W = KD_WORK_FOR(s), esc = x => String(x).replace(/</g, '&lt;');
+  const dir = (s.repo || 'workspace').split('/').pop(), cmd = s.agent.toLowerCase().split(' ')[0];
+  const ps1 = `<span class="g">sandbox@${s.n}</span>:<span class="b">~/${dir}</span>${s.br ? ` <span class="m">(${s.br})</span>` : ''}$ `;
+  const L = [`<div>${ps1}${cmd}</div>`, `<div class="dim">  ${s.agent} · ${s.router ? 'router ' + s.router : s.model[0] + ' via ' + s.model[1]} · sandboxed by Kaiden (${t.name} v${s.v})</div>`, '<div>&nbsp;</div>'];
+  if (W.fresh) { L.push(`<div class="kl">[kaiden] started from <b>${s.cfg}</b> · boundary applied${KD.ent() ? ' · Acme rules v12 checked' : ''}</div>`, '<div>&nbsp;</div>'); return L.join(''); }
+  L.push(`<div class="you">&gt; ${esc(W.task)}</div>`, '<div>&nbsp;</div>');
+  const verb = { read: 'Read', edit: 'Edit', run: 'Bash', plan: '', done: '' };
+  W.steps.forEach(e => {
+    if (e[1] === 'deny') {
+      const d = (s.denied || []).find(x => e[2].startsWith(x.host)) || { host: e[2].split(' ')[0], by: '', during: '' };
+      L.push(`<div class="kbox info"><div class="kh">kaiden · request denied</div><div><b>${esc(d.by || 'a process')}</b>${d.during ? ` during <b>${esc(d.during)}</b>` : ''} tried <b>${esc(d.host)}</b>: ${esc((e[3] || '').split(' · ').pop())}. The agent was told and carries on.</div><div class="keys"><button data-pend="allow"><span>a</span> allow from now on…</button><button data-ra="network"><span>n</span> open network</button></div></div>`);
+      return;
+    }
+    if (e[1] === 'ask') {
+      L.push(`<div><span class="o">●</span> ${esc(e[2].replace(/^Asks: /, ''))}</div><div class="out">  ⎿ ${esc(e[3] || '')}</div>`);
+      if (!resolved) L.push(`<div class="kl">[kaiden] waiting for your answer · reported by ${esc(s.agent)} through ACP</div>`);
+      return;
+    }
+    if (e[1] === 'plan') { L.push(`<div><span class="o">●</span> ${esc(e[2])}: ${esc(e[3] || '')}.</div>`); return; }
+    L.push(`<div><span class="o">●</span> <b>${verb[e[1]] || 'Step'}</b>(${esc(e[2].replace(/^(Read|Edited|Ran|Wrote|Bumped)\s*/i, ''))})</div>${e[3] ? `<div class="out ${/pass|ready/i.test(e[3]) ? 'g' : /fail/i.test(e[3]) ? 'r' : ''}">  ⎿ ${esc(e[3])}</div>` : ''}`);
+  });
+  if (false) L.push(`<div class="kbox err"><div class="kh">kaiden · stopped on a company rule</div><div><b>registry.npmjs.org</b> is not reachable · publish through the Acme mirror</div><div class="keys"><button data-ra="activity"><span>v</span> view activity</button><button data-rs="1"><span>r</span> restart</button></div></div>`);
+  L.push('<div>&nbsp;</div>');
+  return L.join('');
+}
+function center() {
+  const el = $('#cbody');
+  if (ctab === 'agentTty') {
+    el.className = 'cbody tterm'; el.style.display = '';
+    el.innerHTML = `<div class="tty">${transcript()}${live ? `<div class="inp">&gt; <span class="cur"></span></div><div class="dim foot">  ? for shortcuts · esc to interrupt</div>` : `<div class="dim">[kaiden] sandbox stopped · start it to continue the session</div>`}</div>`;
+    el.scrollTop = el.scrollHeight;
+  } else if (ctab.startsWith('sh')) {
+    el.className = 'cbody'; el.style.display = ''; el.className = 'cbody tterm'; el.innerHTML = `<div class="tty"><div class="dim">Last login: inside the sandbox · Kaiden boundary applied</div><div><span class="g">sandbox@${s.n}</span>:<span class="b">~/${(s.repo || 'workspace').split('/').pop()}</span>$ <span class="cur"></span></div></div>`;
+  } else {
+    el.className = 'cbody doc'; el.style.display = ''; const F = { agent, files, network, credentials, tools: toolsS, image, activity, template, diff: diffDoc };
+    el.innerHTML = `<div class="pane"><div class="wrap">${F[ctab]()}</div></div>`;
+  }
+  el.querySelectorAll('[data-pend]').forEach(b => b.onclick = () => { KD.toast(b.dataset.pend === 'allow' ? 'Allow from now on: choose where to remember it (this sandbox, your template, or propose to the repository). The agent can retry.' : 'Stays blocked'); });
+  el.querySelectorAll('[data-evf]').forEach(b => b.onclick = () => { evf = b.dataset.evf; center(); });
+  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => openDoc(b.dataset.ra));
+  el.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { resolved = true; draw(); KD.toast(`Restarting <b>${s.n}</b>`); });
+}
+function side() {
+  const T = [['overview', 'Overview'], ['config', 'Configuration'], ['activity', 'Activity'], ['template', 'Template']];
+  const confDot = CONFIG_IDS.some(id => dotFor(id)) ? '<span class="dot"></span>' : '';
+  $('#rtabs').innerHTML = T.map(x => `<button class="${rtab === x[0] ? 'on' : ''}" data-rt="${x[0]}">${x[1]}${x[0] === 'config' ? confDot : x[0] === 'overview' ? '' : dotFor(x[0])}</button>`).join('');
+  document.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { rtab = b.dataset.rt; side(); });
+  $('#rbody').innerHTML = { overview: sideOverview, config: sideConfig, activity: sideActivity, template: sideTemplate }[rtab]();
+  if (rtab === 'config') KD.boundaryView($('#bview'), r, { agent: s.agent, short: s.repo ? s.repo.split('/')[1] : '', title: 'Sandbox map', more: id => `<button class="acc-go" data-od="${SEC_DOC[id]}">Open ${({ files: 'Files', net: 'Network', creds: 'Credentials', tools: 'Tools', image: 'Image' })[id]} →</button>` });
+  $('#rbody').onclick = e => { const o = e.target.closest('[data-od]'), t2 = e.target.closest('[data-rt2]'); if (o) openDoc(o.dataset.od); if (t2) { rtab = t2.dataset.rt2; side(); } };
+  $('#rbody').querySelectorAll('[data-map]').forEach(b => b.onclick = () => { $('#mapveil').classList.add('on'); requestAnimationFrame(() => KD.boundaryWires($('#mapw'))); });
+}
+/* ---------- shared pieces ---------- */
+const SEC = {
+  files: ['folder', 'Files', 'The only folders on your machine the agent can see.', '<span class="tag fixed big">Fixed until restart</span>'],
+  network: ['globe', 'Network', 'The only hosts the agent can reach. Everything else is blocked.', '<span class="tag live big">Changes apply immediately</span>'],
+  credentials: ['key', 'Credentials', 'OpenShell adds each secret to a request only when it goes to the host listed with it. The agent never sees them.', '<span class="tag fixed big">Never shown to the agent</span>'],
+  tools: ['tool', 'Tools', 'Skills, MCP servers and knowledge the agent is equipped with.', ''],
+  image: ['box', 'Image', 'What the sandbox is built from. Rebuilt when the template changes.', '<span class="tag fixed big">Applies on restart</span>'],
+  agent: ['bot', 'Agent', 'The coding agent running in this sandbox and the model it uses.', ''],
+  activity: ['term', 'Activity', 'What the agent tried to reach, newest first.', ''],
+  template: ['layers', 'Template', 'This sandbox was started from a template and stays linked to it.', '']
+};
+const sh = (id, extra) => { const x = SEC[id]; return `<div class="sh"><span class="si">${I(x[0])}</span><div><h2>${x[1]} ${x[3]}</h2><p>${x[2]}</p></div>${extra ? `<div class="ra">${extra}</div>` : ''}</div>`; };
+const item = (x, ic, main, sub, right) => `<div class="li"><span class="lic sc-${x.src}">${ic}</span><span class="t"><span class="mono">${main}</span>${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}${from(x)}
+  ${x.src === 'org' ? `<span class="lockr" title="Set by company rules — cannot be removed here">${I('lock')}</span>` : `<span class="ia"><button class="lb" title="Remove from this sandbox">${I('x')}</button></span>`}</div>`;
+const notAllowed = (list, label) => list.length ? `<div class="list" style="margin-top:16px"><div class="lh">Asked for, not allowed</div>${list.map(x => `<div class="li clip"><span class="lic sc-org">${I('ban')}</span><span class="t"><span class="mono">${label(x)}</span><small>${x.clip.text} — ${x.clip.reason}</small></span><button class="lb">Request an exception</button></div>`).join('')}</div>` : '';
+const pills = (a, label, w) => a.slice(0, 4).map(x => `<span class="hp sc-${x.src} ${w && x.mode === 'rw' ? 'w' : ''}">${label(x)}</span>`).join('') + (a.length > 4 ? `<span class="mo">+${a.length - 4}</span>` : '');
+const modelLine = () => s.router ? `Semantic router <span class="mono">${s.router}</span>` : `${s.model[0]} · via ${s.model[1]}`;
+
+/* ---------- sections ---------- */
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function overview() {
+  const W = KD_WORK_FOR(s), f = ok(r.files), w = f.filter(x => x.mode === 'rw'), h = ok(r.net), cut = a => a.filter(x => x.clip).length;
+  const ICON = { read: 'file', plan: 'layers', edit: 'sliders', run: 'term', wait: 'info', fail: 'ban', done: 'check' };
+  const add = W.changes.reduce((a, x) => a + x[1], 0), del = W.changes.reduce((a, x) => a + x[2], 0);
+  const bar = (a, d) => { const na = Math.round(5 * a / Math.max(1, a + d)), nd = d ? Math.max(1, 5 - na) : 0; return `<span class="bar">${[0, 1, 2, 3, 4].map(k => `<i class="${k < na ? 'a' : k < na + nd ? 'd' : ''}"></i>`).join('')}</span>`; };
+  const nowTxt = s.act;
+  const term = W.term.map(l => `<span class="${l.startsWith('$') ? 'p' : /error|ERR|failed|blocked/i.test(l) ? 'er' : /PASS|passed|https:/.test(l) ? 'ok' : ''}">${l.replace(/</g, '&lt;')}</span>`).join('\n');
+  const cfgRow = (id, ic, title, sum, warn) => `<button class="r2" data-go="${id}">${I(ic)}<b>${title}</b><span>${sum}</span>${warn ? `<em>${warn} not allowed</em>` : ''}${I('chev', 'cv')}</button>`;
+  return `<div class="cols"><div>
+      <div class="box" style="margin-bottom:18px"><div class="box-h"><b>Working on</b><span class="sp"></span><span class="muted" style="font-size:11.5px">${W.by}</span></div>
+        <div class="task"><div class="q">${W.task}</div></div>
+        <div class="now" style="--c:${c[1]}"><span class="pulse"></span><b>${nowTxt}</b><span class="muted">${s.when}</span></div>
+        <div class="tl" style="border-top:1px solid var(--kd-border);padding-top:10px">${W.steps.slice().reverse().map(e => `<div class="e ${e[1]}"><span class="ic">${I(ICON[e[1]] || 'term')}</span><span><b>${e[2]}</b>${e[3] ? `<small>${e[3]}</small>` : ''}</span><span class="when">${e[0]}</span></div>`).join('')}</div></div>
+      ${W.changes.length ? `<div class="box" style="margin-bottom:18px"><div class="box-h"><b>${W.workspace ? 'Files in the workspace' : 'Changes'}</b><span class="muted" style="font-size:12px">${W.changes.length} files · ${W.workspace ? 'not in any repository' : `${W.commits} commit${W.commits > 1 ? 's' : ''} on <span class="mono">${s.br}</span>`} · <span style="color:#4ade80">+${add}</span> <span style="color:var(--danger)">−${del}</span></span><span class="sp"></span><button class="lb">${W.workspace ? 'Browse files' : 'View diff'}</button></div>
+        <div class="chg">${W.changes.map(x => `<div class="f">${I('file')}<span class="mono">${x[0]}</span><span class="add">+${x[1]}</span><span class="del">−${x[2]}</span>${bar(x[1], x[2])}</div>`).join('')}</div>
+        <div class="prline">${W.workspace ? `${I('folder')}<span class="muted">Lives inside the sandbox, kept until it is deleted</span><span class="sp"></span><button class="lb">Download</button><button class="lb">Copy to a folder…</button>` : W.pr ? `${I('branch')}<span>Pull request <b>${W.pr[0]}</b> · ${W.pr[1]}</span><span class="sp"></span><span class="scope sc-repo">${W.pr[2]}</span><button class="lb">Open on GitHub</button>` : `${I('branch')}<span class="muted">Not pushed yet</span><span class="sp"></span><button class="lb">Push branch</button><button class="lb">Create pull request…</button>`}</div></div>` : ''}
+      ${W.term.length ? `<div class="box"><div class="box-h"><b>Terminal</b><span class="muted" style="font-size:12px">last output</span><span class="sp"></span><button class="lb" data-open2="1">${I('term')}Open</button></div><pre class="term">${term}</pre></div>` : ''}
+    </div><div class="side">
+      <div class="box"><div class="box-h"><b>At a glance</b></div><div class="kv">
+        <div class="r"><span>Agent</span><span class="v"><img src="${agentImg}" alt=""><span>${s.agent}<small>${modelLine()}</small></span></span></div>
+        ${s.generic ? `<div class="r"><span>Project</span><span class="v"><span class="muted">None · scratch workspace</span></span></div>` : `<div class="r"><span>Project</span><span class="v"><span class="mono" style="font-size:12px">${s.repo}</span></span></div>
+        <div class="r"><span>Branch</span><span class="v"><span class="mono" style="font-size:12px">${s.br}</span></span></div>`}
+        <div class="r"><span>Template</span><span class="v">${KD.scopeChip(t.scope, t.name)}<span class="muted" style="font-size:11.5px">v${s.v}</span></span></div>
+        ${s.latest || s.changes ? `<div class="r"><span></span><span class="v">${s.latest ? `<a class="x" href="#template">Update to v${s.latest} →</a>` : `<a class="x ch" href="#template">${s.changes} changes to save →</a>`}</span></div>` : ''}
+      </div></div>
+      <div class="box cfg"><div class="box-h"><b>How it is configured</b><span class="sp"></span><button class="lb" data-map="1">Map</button></div>
+        ${cfgRow('files', 'folder', 'Files', w.length ? `${w.length} writable${f.length - w.length ? ', ' + (f.length - w.length) + ' read-only' : ''}` : 'read-only', cut(r.files))}
+        ${cfgRow('network', 'globe', 'Network', h.length ? h.length + ' hosts' : 'closed', cut(r.net))}
+        ${cfgRow('credentials', 'key', 'Credentials', r.creds.map(x => x.name).join(', ') || 'none')}
+        ${cfgRow('tools', 'tool', 'Tools', [plural(tools.filter(e => e.k === 'Skill').length, 'skill'), tools.filter(e => e.k === 'MCP').length ? tools.filter(e => e.k === 'MCP').length + ' MCP' : ''].filter(Boolean).join(', '))}
+        ${cfgRow('image', 'box', 'Image', `${(img.find(e => e.k === 'Image') || { v: '—' }).v.replace(/ · .*/, '')}${r.addons.length ? ' + ' + plural(r.addons.length, 'add-on') : ''}`)}
+      </div>
+      <div class="box"><div class="box-h"><b>Network activity</b></div><div class="ev-mini">${EV.slice(0, 4).map(e => `<div class="e"><span class="k ${e[1]}">${e[1] === 'ok' ? 'Allowed' : e[1] === 'no' ? 'Blocked' : 'Waiting'}</span><span class="mono">${e[3]}</span><span class="muted" style="font-size:11px">${e[0]}</span></div>`).join('')}</div><a class="link" href="#activity">All activity →</a></div>
+    </div></div>
+    <div class="mapveil" id="mapveil"><div class="mapcard"><div class="mh"><b>How ${s.n} is configured</b><button class="lb" id="mapx">${I('x')}Close</button></div><div id="mapw">${KD.boundaryMap(r, s.agent)}</div></div></div>`;
+}
+function agent() {
+  return sh('agent') + `<div class="cols"><div>
+    <div class="box"><div class="agent-hero"><img src="${agentImg}" alt=""><div><b>${s.agent}</b><p>Runs as a non-root user inside the sandbox${s.up ? ' · started ' + s.up + ' ago' : ''}</p></div><span style="flex:1"></span><button class="btn">Change agent…</button></div>
+      <div class="kv" style="border-top:1px solid var(--kd-border)">
+        ${s.router
+          ? `<div class="r"><span>Routing</span><span class="v">${I('sliders')}<span>Semantic router <span class="mono">${s.router}</span><small>Picks the model for each request from the models Acme approves</small></span></span></div>
+             <div class="r"><span>Can use</span><span class="v wr"><span class="hp sc-org">Claude Sonnet</span><span class="hp sc-org">Claude Haiku</span><span class="hp sc-org">Gemini Pro</span></span></div>`
+          : `<div class="r"><span>Model</span><span class="v">${I('layers')}<span>${s.model[0]}</span></span><button class="lb">Change…</button></div>`}
+        <div class="r"><span>Provider</span><span class="v">${I('lock')}<span>${s.router ? 'Acme Vertex AI' : s.model[1]}<small>Company rule: models through Acme Vertex AI only</small></span></span></div>
+        <div class="r"><span>Credential</span><span class="v"><span class="hp sc-org">vertex-ai</span><small>added at the network gate</small></span></div>
+      </div></div>
+      <div class="addrow"><span class="muted">Changing the agent or model restarts the sandbox. Files in the project folder are kept.</span></div>
+    </div><div class="side"><div class="box"><div class="box-h"><b>Equipped with</b></div><div class="kv">${tools.map(e => `<div class="r"><span>${e.k === 'MCP' ? 'MCP server' : e.k}</span><span class="v">${KD.chip(e)}</span></div>`).join('') || '<div class="r"><span class="muted">Nothing</span></div>'}</div><a class="link" href="#tools">Manage tools →</a></div></div></div>`;
+}
+function files() {
+  return sh('files', '<button class="btn">+ Add folder</button>')
+    + `<div class="list">${ok(r.files).map(x => item(x, I('folder'), x.label, x.note, `<span class="tag ${x.mode}">${x.mode === 'rw' ? 'read + write' : 'read only'}</span>`)).join('')}</div>`
+    + notAllowed(r.files.filter(x => x.clip), x => x.label);
+}
+function network() {
+  const pend = (s.denied || []).length ? `<div class="lh">Denied recently · the agent carried on without them</div>` + s.denied.map(d => `<div class="li"><span class="lic" style="--sc:var(--kd-text-muted)">${I('ban')}</span><span class="t"><span class="mono">${d.host}</span><small>${d.by}${d.during ? ' during ' + d.during : ''} · ${d.when} ago</small></span><button class="btn sm" data-pend="allow">Allow from now on…</button></div>`).join('') + `<div class="lh">Allowed</div>` : '';
+  return sh('network', '<button class="btn">+ Allow a host</button>')
+    + `<div class="list">${pend}${ok(r.net).map(x => { const cr = r.creds.find(k => k.where === x.host); return item(x, I('globe'), x.host, x.note, cr ? `<span class="ky" title="Credential added to requests to this host">${I('key')}${cr.name}</span>` : ''); }).join('')}
+      <div class="li"><span class="lic" style="--sc:var(--danger)">${I('ban')}</span><span class="t"><span class="mono" style="color:var(--kd-text-muted)">everything else</span><small>Blocked · 18 attempts in the last hour · <a href="#activity" style="color:var(--kd-accent)">see activity</a></small></span></div></div>`
+    + notAllowed(r.net.filter(x => x.clip), x => x.host);
+}
+function credentials() {
+  return sh('credentials', '<button class="btn">+ Attach a credential</button>') + `<div class="list">${r.creds.map(x => item(x, I('key'), x.name, `Only at <span class="mono">${x.where}</span> · ${x.note}`, `<span class="ky">${I('lock')}Secret Vault</span>`)).join('') || '<div class="li"><span class="t"><small>No credentials attached.</small></span></div>'}</div>`;
+}
+function toolsS() {
+  const grp = (k, title, sub) => { const l = tools.filter(e => e.k === k); return l.length ? `<div class="lh">${title}</div>` + l.map(e => item(e, KD.kicon(e.k), e.v, sub)).join('') : ''; };
+  return sh('tools', '<button class="btn">+ Add skill or MCP server</button>') + `<div class="list">${(grp('Skill', 'Skills', 'Instructions the agent can load') + grp('MCP', 'MCP servers', 'Tools exposed to the agent') + grp('Knowledge', 'Knowledge', 'Reference material')) || '<div class="li"><span class="t"><small>No skills or MCP servers.</small></span></div>'}</div>`;
+}
+function image() {
+  return sh('image', '<button class="btn">+ Add an add-on</button>') + `<div class="list"><div class="lh">Base</div>${img.map(e => item(e, KD.kicon(e.k), e.v, e.k === 'Image' ? 'Base image' : e.k === 'Size' ? 'CPU and memory' : 'Ports')).join('')}
+    <div class="lh">Add-ons installed in the image</div>${r.addons.map(a => item(a, KD.kicon('Image'), a.v, 'Add-on')).join('') || '<div class="li"><span class="t"><small>No add-ons.</small></span></div>'}</div>`;
+}
+function activity() {
+  const n = k => EV.filter(e => k === 'all' || e[1] === k).length;
+  return sh('activity') + `<div class="fchips">${[['all', 'All'], ['ok', 'Allowed'], ['no', 'Blocked'], ].map(f => `<button class="fchip ${evf === f[0] ? 'on' : ''}" data-evf="${f[0]}">${f[1]}<b>${n(f[0])}</b></button>`).join('')}</div>
+    <div class="list">${EV.filter(e => evf === 'all' || e[1] === evf).map(e => `<div class="ev"><span class="t">${e[0]} ago</span><span class="k ${e[1]}">${e[1] === 'ok' ? 'Allowed' : e[1] === 'no' ? 'Blocked' : 'Waiting'}</span><span><span class="mono">${e[2]} → ${e[3]}</span> <small>· ${e[4]}</small></span>${e[1] === 'no' ? '<button class="lb">Allow…</button>' : '<span></span>'}</div>`).join('')}</div>`;
+}
+function template() {
+  const changes = [['api.stripe.com', 'Network · approved while running', 'globe'], ['db-migrations', 'Tools · skill added', 'zap'], ['localhost:5432', 'Network · added here', 'globe']].slice(0, s.changes || 0);
+  const update = [['+', 'grafana.acme.dev', 'Network · applies immediately', '#4ade80'], ['−', '~/datasets/geo', 'Files · applies on restart', '#f87171']];
+  return sh('template') + `<div class="box" style="max-width:860px;margin-bottom:18px"><div class="box-h">${KD.scopeChip(t.scope, t.name)}<span class="muted">version ${s.v}</span><span class="sp"></span><a class="btn sm" href="st-templates.html" style="text-decoration:none">Open template</a></div>
+      <div class="kv"><div class="r"><span>About</span><span class="v">${t.desc}</span></div><div class="r"><span>Status</span><span class="v">${s.latest ? `<span style="color:var(--kd-accent)">Version ${s.latest} is available</span>` : s.changes ? `<span style="color:#fbbf24">${s.changes} changes made here are not in the template</span>` : 'In sync with the template'}</span></div></div></div>`
+    + (s.changes ? `<div class="list"><div class="lh">Changes made in this sandbox</div>${changes.map(x => `<div class="li"><span class="cb">${I('check')}</span><span class="lic sc-sandbox">${I(x[2])}</span><span class="t"><span class="mono">${x[0]}</span><small>${x[1]}</small></span></div>`).join('')}</div><div class="addrow"><a class="btn primary" href="st-editor.html?from=sandbox" style="text-decoration:none">Save to template…</a><span class="muted">Opens the template editor with these changes ticked.</span></div>` : '')
+    + (s.latest ? `<div class="list"><div class="lh">What version ${s.latest} changes</div>${update.map(x => `<div class="li"><span class="lic" style="--sc:${x[3]}">${x[0]}</span><span class="t"><span class="mono">${x[1]}</span><small>${x[2]}</small></span></div>`).join('')}</div><div class="addrow"><button class="btn primary">Update to v${s.latest}</button><span class="muted">Network changes apply now; file changes when the sandbox restarts.</span></div>` : '');
+}
+function sideOverview() {
+  const W = KD_WORK_FOR(s), ICON = { read: 'file', plan: 'layers', edit: 'sliders', run: 'term', wait: 'info', fail: 'ban', done: 'check' };
+  const add = W.changes.reduce((a, x) => a + x[1], 0), del = W.changes.reduce((a, x) => a + x[2], 0);
+  const nowTxt = s.st === 'need' && !resolved ? `Waiting for you · ${s.act.replace(/^Asks: /, '')}` : s.act + (s.denied ? ` · ${s.denied.length} denied` : '');
+  return `<div class="box"><div class="box-h"><b>Working on</b><span class="sp"></span><span class="muted" style="font-size:11px">${W.by}</span></div>
+      <div class="task"><div class="q">${W.task || '<span class="muted" style="font-size:13px">No task yet. Tell the agent what to work on in the terminal.</span>'}</div></div>
+      <div class="now" style="--c:${c[1]}"><span class="pulse"></span><b>${nowTxt}</b><span class="muted">${s.when}</span></div>
+      <div class="tl" style="border-top:1px solid var(--kd-border);${W.steps.length ? '' : 'display:none'}">${W.steps.slice().reverse().slice(0, 4).map(e => `<div class="e ${e[1]}"><span class="ic">${I(ICON[e[1]] || 'term')}</span><span><b>${e[2]}</b></span><span class="when">${e[0]}</span></div>`).join('')}</div></div>`
+    + (W.changes.length ? `<div class="box"><div class="box-h"><b>${W.workspace ? 'Files' : 'Changes'}</b><span class="muted" style="font-size:11.5px">${W.changes.length} files · <span style="color:#4ade80">+${add}</span> <span style="color:var(--danger)">−${del}</span></span></div>
+      <div class="chg">${W.changes.slice(0, 4).map(x => `<div class="f">${I('file')}<span class="mono">${x[0].split('/').pop()}</span><span class="add">+${x[1]}</span><span class="del">−${x[2]}</span></div>`).join('')}</div>
+      <div class="prline">${I('branch')}<span class="muted">${W.workspace ? 'Inside the sandbox' : W.pr ? 'PR ' + W.pr[0] : 'Not pushed yet'}</span><span class="sp"></span>${W.workspace ? '' : W.pr ? '<button class="lb">Open PR</button>' : '<button class="lb">Create PR…</button>'}</div>
+      <button class="rlink" data-od="diff">${W.workspace ? 'Browse files' : 'View diff'} →</button></div>` : '');
+}
+function sideConfig() {
+  /* D-88: the same component as the preview of New sandbox; each section of the list opens its detail */
+  return `<div class="sbcw">${KD.sbConfig({ agent: s.agent, icon: `<img src="${agentImg}" alt="">`, sub: modelLine(), agentLink: `<button class="sbc-l" data-od="agent">Change agent or model →</button>`, r,
+    extra: s.pending && !resolved ? ` <span style="color:#fbbf24">· 1 host waiting for you</span>` : '',
+    tpl: [KD.scopeChip(t.scope, t.name), `v${s.v} · ${s.latest ? 'version ' + s.latest + ' available' : s.changes ? s.changes + ' changes not in the template' : 'in sync'}`],
+    tplLink: `<button class="sbc-l" style="margin-top:8px" data-rt2="template">Template details →</button>` })}</div>`;
+}
+const SEC_DOC = { files: 'files', net: 'network', creds: 'credentials', tools: 'tools', image: 'image' };
+function sideActivity() {
+  return `<div class="box"><div class="box-h"><b>Network activity</b></div><div class="ev-mini">${EV.map(e => `<div class="e"><span class="k ${e[1]}">${e[1] === 'ok' ? 'Allowed' : e[1] === 'no' ? 'Blocked' : 'Waiting'}</span><span class="mono">${e[3]}</span><span class="muted" style="font-size:11px">${e[0]}</span></div>`).join('')}</div><button class="rlink" data-od="activity">Open full activity →</button></div>`;
+}
+function sideTemplate() {
+  return `<div class="box"><div class="box-h">${KD.scopeChip(t.scope, t.name)}<span class="muted" style="font-size:11.5px">v${s.v}</span></div><div class="kv"><div class="r"><span>About</span><span class="v">${t.desc}</span></div>
+    <div class="r"><span>Status</span><span class="v">${s.latest ? `<span style="color:var(--kd-accent)">Version ${s.latest} is available</span>` : s.changes ? `<span style="color:#fbbf24">${s.changes} changes not in the template</span>` : 'In sync'}</span></div></div>
+    <button class="rlink" data-od="template">${s.latest ? 'Review the update' : s.changes ? 'Review and save the changes' : 'Open template details'} →</button></div>`;
+}
+function diffDoc() {
+  const W = KD_WORK_FOR(s);
+  return `<div class="sh"><span class="si">${I('file')}</span><div><h2>${W.workspace ? 'Files in the workspace' : 'Changes'}</h2><p>${W.workspace ? 'Files the agent created inside the sandbox.' : `On <span class="mono">${s.br}</span>, compared with <span class="mono">main</span>.`}</p></div></div>
+    <div class="list">${W.changes.map(x => `<div class="li"><span class="lic sc-sandbox">${I('file')}</span><span class="t"><span class="mono">${x[0]}</span></span><span class="add" style="color:#4ade80;font-family:var(--mono);font-size:12px">+${x[1]}</span><span style="color:var(--danger);font-family:var(--mono);font-size:12px;margin-left:8px">−${x[2]}</span></div>`).join('')}</div>`;
+}
+head(); draw();
+document.addEventListener('keydown', e => { if (ctab !== 'agentTty' || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = [...document.querySelectorAll('.tterm .keys button')].find(b => b.querySelector('span').textContent === e.key); if (k) { e.preventDefault(); k.click(); } });
+KD.rightPanel('details', '.page', 'the information panel');
+$('#rpslot').appendChild($('#rptg'));
+if (s.firstRun) { $('#attn').hidden = false; attn(); }
+const alignTabs = () => { $('#rtabs').style.height = $('.headw').offsetHeight + 'px'; }; alignTabs(); window.addEventListener('resize', alignTabs);
+</script>
+</body>
+</html>

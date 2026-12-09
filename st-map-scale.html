@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Boundary map at scale</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<link rel="stylesheet" href="assets/st.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.tools { display: flex; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--kd-border); flex-wrap: wrap; }
+.seg { display: flex; padding: 3px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.seg button { height: 26px; padding: 0 11px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); display: flex; align-items: center; gap: 6px; } .seg button.on { background: var(--kd-accent); color: var(--kd-on-accent); }
+.search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; width: 230px; border-radius: 8px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.search input { flex: 1; background: none; border: 0; outline: 0; color: var(--kd-text-primary); font: inherit; font-size: 12px; min-width: 0; } .search svg.i { width: 13px; color: var(--kd-text-muted); }
+.fchip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 11.5px; font-weight: 600; color: var(--kd-text-secondary); }
+.fchip b { color: var(--kd-text-muted); } .fchip.on { border-color: var(--kd-accent); color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 10%, transparent); } .fchip svg.i { width: 12px; }
+.glance { display: flex; align-items: center; gap: 18px; padding: 10px 24px; border-bottom: 1px solid var(--kd-border); background: var(--kd-bg-subtle); font-size: 12px; color: var(--kd-text-secondary); flex-wrap: wrap; }
+.glance .tot b { color: var(--kd-text-primary); font-size: 15px; margin-right: 3px; }
+.glance .look { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; } .glance .look > span { color: var(--kd-text-muted); font-size: 11px; }
+.flag { display: inline-flex; gap: 6px; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 11.5px; border: 1px solid #5a4410; background: #2a2008; color: #fbbf24; } .flag svg.i { width: 12px; } .flag:hover { border-color: #fbbf24; }
+.canvas { grid-template-columns: 290px minmax(280px, 1fr) 320px; padding: 14px 24px; overflow: auto; align-items: start; }
+.zone { justify-content: flex-start; gap: 7px; }
+.mid { align-self: center; position: sticky; top: 30px; padding: 0 50px; }
+.grp { border-radius: 10px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); overflow: hidden; } .grp.dim { opacity: .28; }
+.grp-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; text-align: left; }
+.grp-h:hover { background: color-mix(in srgb, var(--kd-accent) 6%, transparent); }
+.grp-h .cv { color: var(--kd-text-muted); display: flex; transition: transform .15s; } .grp-h .cv svg.i { width: 12px; } .grp.open .grp-h .cv { transform: rotate(180deg); }
+.grp-h .gi { color: var(--kd-text-secondary); display: flex; } .grp-h .gi svg.i { width: 14px; }
+.grp-h b { font-size: 12.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .grp-h .cnt { font-size: 11px; color: var(--kd-text-muted); font-weight: 400; margin-left: 4px; }
+.mix { display: flex; width: 44px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--kd-bg); flex: none; } .mix i { display: block; height: 100%; background: var(--sc); }
+.bdg { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; flex: none; } .bdg svg.i { width: 10px; }
+.bdg.k { color: var(--kd-text-secondary); background: var(--kd-surface-2); } .bdg.n { color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 18%, transparent); } .bdg.x { color: var(--sc-org); background: color-mix(in srgb, var(--sc-org) 14%, transparent); } .bdg.w { color: #ffd08a; background: #3a2a10; }
+.grp-b { border-top: 1px solid var(--kd-border); padding: 4px 6px 6px; max-height: 232px; overflow: auto; }
+.li { display: flex; align-items: center; gap: 7px; padding: 3px 5px; border-radius: 5px; font-size: 12px; } .li:hover { background: var(--kd-bg); }
+.li .mono { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; } .li.clip .mono { text-decoration: line-through; opacity: .5; } .li.miss { display: none; }
+.li small { color: var(--kd-text-muted); font-size: 10.5px; white-space: nowrap; } .li .ky { color: var(--sc); display: flex; } .li .ky svg.i { width: 11px; }
+.li mark { background: color-mix(in srgb, var(--kd-accent) 35%, transparent); color: inherit; border-radius: 2px; }
+.wall { max-width: 380px; } .wall .grp { background: var(--kd-bg); margin-bottom: 6px; }
+.lst { padding: 14px 24px; overflow: auto; }
+.lt { width: 100%; border-collapse: collapse; background: var(--kd-bg-card); border: 1px solid var(--kd-border); border-radius: 10px; overflow: hidden; font-size: 12px; }
+.lt th { text-align: left; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); padding: 8px 12px; background: var(--kd-bg-subtle); border-bottom: 1px solid var(--kd-border); position: sticky; top: 0; }
+.lt td { padding: 6px 12px; border-bottom: 1px solid var(--kd-border); white-space: nowrap; } .lt tr.gr td { background: var(--kd-bg); font-weight: 700; color: var(--kd-text-secondary); font-size: 11.5px; }
+.lt tr.clip td .mono { text-decoration: line-through; opacity: .5; }
+.bottom { display: flex; align-items: center; gap: 16px; padding: 10px 24px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 11.5px; color: var(--kd-text-muted); }
+.bottom { font-size: 12px; } .bottom b { color: var(--kd-text-primary); } .bottom .rule { display: flex; gap: 6px; align-items: center; } .bottom .rule svg.i { width: 12px; color: var(--kd-accent); }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="tools" id="tools"></div>
+    <div id="body" style="min-height:0;display:grid"></div>
+    <div class="bottom"><span id="glance"></span></div>
+  </div>
+</div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script>
+KD.mount('M', 'ledger-etl · boundary', 'st');
+const I = KD.icon, $ = s => document.querySelector(s);
+const H = (host, src, o) => Object.assign({ label: host, src }, o || {});
+const MIRROR = 'Company rule: packages come from the mirror', KEYS = 'Company rule: keys stay on your machine';
+const BIG = {
+  name: 'Large · Acme data platform',
+  left: [
+    { id: 'proj', name: 'Project', icon: 'folder', items: [H('${source}', 'repo', { mode: 'rw', note: 'Project folder' })] },
+    { id: 'cache', name: 'Caches', icon: 'box', items: [H('~/.cache/pip', 'repo', { mode: 'rw' }), H('~/.cache/npm', 'repo', { mode: 'rw' })] },
+    { id: 'cfg', name: 'Configuration', icon: 'sliders', items: [H('~/.gitconfig', 'user', { mode: 'ro' }), H('~/.npmrc', 'user', { mode: 'ro' }), H('~/.editorconfig', 'user', { mode: 'ro' }), H('~/.config/acme-cli', 'org', { mode: 'ro' })] },
+    { id: 'data', name: 'Datasets', icon: 'layers', items: [H('~/datasets/ledger', 'repo', { mode: 'ro' }), H('~/datasets/fixtures', 'repo', { mode: 'ro' }), H('~/datasets/geo', 'sandbox', { mode: 'ro', note: 'added here' })] },
+    { id: 'no', name: 'Asked for, not allowed', icon: 'ban', items: [H('~/.ssh', 'user', { mode: 'ro', clip: KEYS }), H('~/.aws', 'repo', { mode: 'ro', clip: KEYS })] },
+    { id: 'vault', name: 'Credentials (names only)', icon: 'key', vault: 1, items: [H('vertex-ai', 'org'), H('github', 'repo'), H('gitlab', 'repo'), H('gcs-read', 'repo'), H('bigquery', 'repo'), H('aws-s3', 'user')] }
+  ],
+  mid: [
+    { id: 'env', name: 'Environment', icon: 'cpu', items: [H('Acme base · Python 3.12', 'org', { note: 'image' }), H('4 CPU · 8 GiB · 1 GPU', 'org', { note: 'size' }), H('8080, 8888, 5432', 'repo', { note: 'ports' })] },
+    { id: 'sk', name: 'Skills', icon: 'zap', items: ['review', 'sql-style', 'dbt-models', 'airflow-dags', 'data-contracts'].map(s => H(s, 'repo')).concat([H('commit-style', 'user'), H('notebook-cleanup', 'sandbox', { note: 'added here' })]) },
+    { id: 'mcp', name: 'MCP servers', icon: 'plug', items: [H('github', 'repo'), H('bigquery', 'repo'), H('jira', 'org'), H('datahub', 'org')] },
+    { id: 'kn', name: 'Knowledge', icon: 'book', items: [H('Ledger data dictionary', 'repo'), H('Platform runbooks', 'org')] }
+  ],
+  right: [
+    { id: 'models', name: 'Models', icon: 'layers', items: [H('aiplatform.googleapis.com', 'org', { cred: 'vertex-ai' }), H('inference.acme.dev', 'org')] },
+    { id: 'pkg', name: 'Packages', icon: 'box', items: [H('artifactory.acme.dev', 'org'), H('conda.acme.dev', 'org'), H('ghcr.io', 'repo'), H('quay.io', 'repo'), H('registry.npmjs.org', 'repo', { clip: MIRROR }), H('pypi.org', 'repo', { clip: MIRROR })] },
+    { id: 'scm', name: 'Source control', icon: 'branch', items: [H('github.com', 'repo', { cred: 'github' }), H('api.github.com', 'repo', { cred: 'github' }), H('gitlab.acme.dev', 'repo', { cred: 'gitlab' })] },
+    { id: 'api', name: 'Project APIs', icon: 'globe', items: ['api', 'ledger', 'auth', 'events', 'search', 'billing', 'pricing'].map(s => H(s + '.staging.acme.dev', 'repo', { note: 'read only' })).concat([H('*.internal.acme.dev', 'repo', { note: 'wildcard', wild: 1 })]) },
+    { id: 'cloud', name: 'Cloud', icon: 'cpu', items: [H('storage.googleapis.com', 'repo', { cred: 'gcs-read' }), H('bigquery.googleapis.com', 'repo', { cred: 'bigquery' }), H('pubsub.googleapis.com', 'repo'), H('dataflow.googleapis.com', 'repo'), H('oauth2.googleapis.com', 'org'), H('s3.eu-west-1.amazonaws.com', 'user', { cred: 'aws-s3' }), H('sts.amazonaws.com', 'user')] },
+    { id: 'mon', name: 'Monitoring', icon: 'monitor', items: [H('grafana.acme.dev', 'org'), H('o11y.acme.dev', 'org'), H('datadoghq.eu', 'user'), H('sentry.io', 'sandbox', { note: 'approved while running' })] },
+    { id: 'docs', name: 'Documentation', icon: 'file', items: [H('docs.python.org', 'user', { note: 'GET only' }), H('cloud.google.com', 'user', { note: 'GET only' }), H('docs.getdbt.com', 'user', { note: 'GET only' })] }
+  ]
+};
+function small() { const r = KD.resolve('repo-dev');
+  return { name: 'Small · payments-api · dev',
+    left: [{ id: 'f', name: 'Folders', icon: 'folder', items: r.files.map(f => H(f.path === 'payments-api/' ? '${source}' : f.path, f.src, { mode: f.mode, note: f.note })) }, { id: 'vault', name: 'Credentials (names only)', icon: 'key', vault: 1, items: r.creds.map(c => H(c.name, c.src)) }],
+    mid: [{ id: 'e', name: 'Inside', icon: 'tool', items: r.equip.filter(e => e.k !== 'Agent' && e.k !== 'Model').map(e => H(e.v, e.src, { note: e.k.toLowerCase() })) }],
+    right: [{ id: 'h', name: 'Hosts', icon: 'globe', items: r.net.map(n => H(n.host, n.src, { note: n.note, cred: (r.creds.find(c => c.where === n.host) || {}).name })) }] }; }
+
+const S = { data: 'big', view: 'map', f: 'all', q: '', open: new Set(['proj']) };
+const D = () => S.data === 'big' ? BIG : small();
+const FILT = { all: ['All', null, () => true], write: ['Can write', 'folder', x => x.mode === 'rw'], cred: ['Uses a credential', 'key', x => !!x.cred], mine: ['Added in this sandbox', 'sliders', x => x.src === 'sandbox'], clip: ['Not allowed', 'lock', x => !!x.clip], wild: ['Wildcards', 'globe', x => !!x.wild] };
+const match = x => FILT[S.f][2](x) && (!S.q || (x.label + ' ' + (x.note || '') + ' ' + (x.cred || '')).toLowerCase().includes(S.q.toLowerCase()));
+const active = () => S.f !== 'all' || S.q;
+const allItems = d => [].concat(...['left', 'mid', 'right'].map(z => [].concat(...d[z].map(g => g.items.map(i => Object.assign({ g: g.name, z, vault: g.vault }, i))))));
+const hl = t => S.q ? t.replace(new RegExp('(' + S.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : t;
+
+function grp(g, side, flat) {
+  const hits = g.items.filter(match), isOpen = flat || (active() ? hits.length > 0 : S.open.has(g.id));
+  const dim = active() && !hits.length;
+  const by = {}; g.items.forEach(i => by[i.src] = (by[i.src] || 0) + 1);
+  const scopes = Object.keys(by), wire = scopes.length === 1 ? scopes[0] : 'mix';
+  const w = g.items.filter(i => i.mode === 'rw' && !i.clip).length, k = g.items.filter(i => i.cred).length, n = g.items.filter(i => i.src === 'sandbox').length, x = g.items.filter(i => i.clip).length;
+  const head = flat ? '' : `<button class="grp-h" data-g="${g.id}"><span class="gi">${I(g.icon)}</span><b>${g.name}<span class="cnt">${active() && hits.length ? hits.length + ' of ' : ''}${g.items.length}</span></b>
+      ${w ? `<span class="bdg w">${w} write</span>` : ''}${k ? `<span class="bdg k">${I('key')}${k}</span>` : ''}${n ? `<span class="bdg n">${n} new</span>` : ''}${x ? `<span class="bdg x">${I('lock')}${x}</span>` : ''}
+      <span class="mix" title="${scopes.map(s => by[s] + ' from ' + KD.SCOPES[s].label).join(' · ')}">${scopes.map(s => `<i class="sc-${s}" style="width:${by[s] / g.items.length * 100}%"></i>`).join('')}</span><span class="cv">${I('chev')}</span></button>`;
+  const body = isOpen ? `<div class="grp-b scroll" ${flat ? 'style="border-top:0"' : ''}>${g.items.map(i => `<div class="li sc-${i.src} ${i.clip ? 'clip' : ''} ${active() && !match(i) ? 'miss' : ''}" title="${i.clip || 'From: ' + KD.SCOPES[i.src].long}"><span class="sdot"></span><span class="mono">${hl(i.label)}</span>${i.note ? `<small>${i.note}</small>` : ''}${i.mode ? `<span class="tag ${i.mode}">${i.mode === 'rw' ? 'write' : 'read'}</span>` : ''}${i.cred ? `<span class="ky" title="Credential ${i.cred} is added here">${I('key')}</span>` : ''}${i.clip ? `<span class="ky" style="color:var(--sc-org)">${I('lock')}</span>` : ''}</div>`).join('')}</div>` : '';
+  return `<div class="grp ${isOpen ? 'open' : ''} ${dim ? 'dim' : ''}" ${side && !g.vault ? `data-wire="${wire}" data-side="${side}" data-n="${g.items.filter(i => !i.clip).length}"` : ''}>${head}${body}</div>`;
+}
+function draw() {
+  const d = D(), items = allItems(d), cnt = k => items.filter(FILT[k][2]).length;
+  $('#tools').innerHTML = `<div class="seg">${[['map', 'Map'], ['list', 'List']].map(v => `<button class="${S.view === v[0] ? 'on' : ''}" data-view="${v[0]}">${v[1]}</button>`).join('')}</div>
+    <div class="search">${I('sliders')}<input id="q" placeholder="Find a host, folder, tool…" value="${S.q}"></div>
+    <span class="muted" style="font-size:11px;margin-left:6px">Show only</span>${Object.keys(FILT).filter(k => k !== 'all' && cnt(k)).map(k => `<button class="fchip ${S.f === k ? 'on' : ''}" data-f="${k}">${FILT[k][1] ? I(FILT[k][1]) : ''}${FILT[k][0]} <b>${cnt(k)}</b></button>`).join('')}
+    <span style="flex:1"></span><span class="muted" style="font-size:11px">Example</span><div class="seg">${[['small', 'Small'], ['big', 'Large']].map(v => `<button class="${S.data === v[0] ? 'on' : ''}" data-data="${v[0]}">${v[1]}</button>`).join('')}</div>`;
+  const z = n => d[n].reduce((a, g) => a + g.items.filter(i => !i.clip && !g.vault).length, 0), f = [].concat(...d.left.filter(g => !g.vault).map(g => g.items)).filter(i => !i.clip);
+  $('#glance').innerHTML = `<b>${f.filter(i => i.mode === 'rw').length}</b> writable and <b>${f.filter(i => i.mode !== 'rw').length}</b> read-only folders · <b>${z('right')}</b> hosts${d.right.length > 1 ? ' in ' + d.right.length + ' groups' : ''} · <b>${(d.left.find(g => g.vault) || { items: [] }).items.length}</b> credentials · <b>${z('mid')}</b> tools inside`;
+  if (S.view === 'map') {
+    const flat = n => d[n].filter(g => !g.vault).reduce((a, g) => a + g.items.length, 0) <= 6;
+    $('#body').innerHTML = `<div class="canvas" id="canvas"><svg class="wires" id="wires"></svg>
+      <div class="zone"><div class="zone-h">${I('monitor')}Your machine</div>${d.left.map(g => grp(g, 'l', flat('left') && !g.vault)).join('')}</div>
+      <div class="mid"><div class="wall"><div class="wall-label">${I('shield')}Sandbox · ${S.data === 'big' ? 'ledger-etl' : 'payments-api'}</div><div class="gate l" id="g-l">${I('folder')}</div><div class="gate r" id="g-r">${I('key')}</div>
+        <div class="agent" style="margin-bottom:10px"><div class="av">${I('bot')}</div><div class="a-t"><b>Claude Code</b><span class="sec">Claude Sonnet · Vertex AI</span></div></div>${d.mid.map(g => grp(g, null, flat('mid'))).join('')}
+        <div class="always">${I('shield')}<span>Non-root, no escalation. OpenShell checks every request at the gates.</span></div></div></div>
+      <div class="zone"><div class="zone-h">${I('globe')}Outside</div>${d.right.map(g => grp(g, 'r', flat('right'))).join('')}<div class="node blocked"><span class="ic">${I('ban')}</span><span class="t"><span class="mono">the rest of the internet</span><small>Closed by default</small></span></div></div></div>`;
+    document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (active()) return; S.open.has(b.dataset.g) ? S.open.delete(b.dataset.g) : S.open.add(b.dataset.g); draw(); });
+    $('#canvas').onscroll = wires; requestAnimationFrame(wires);
+  } else {
+    const rows = items.filter(match); let last = '';
+    $('#body').innerHTML = `<div class="lst scroll"><table class="lt"><thead><tr><th>Item</th><th>Access</th><th>Decided by</th><th>Credential</th><th>Changes apply</th><th>Note</th></tr></thead><tbody>${rows.map(i => {
+      const head = i.g !== last ? `<tr class="gr"><td colspan="6">${i.z === 'left' ? 'Your machine' : i.z === 'mid' ? 'Inside the sandbox' : 'Outside'} · ${i.g}</td></tr>` : ''; last = i.g;
+      return head + `<tr class="${i.clip ? 'clip' : ''}"><td><span class="mono">${hl(i.label)}</span></td><td>${i.clip ? '<span style="color:var(--sc-org)">not allowed</span>' : i.mode ? `<span class="tag ${i.mode}">${i.mode === 'rw' ? 'write' : 'read'}</span>` : i.z === 'right' ? 'HTTPS' : i.vault ? 'injected at the gate' : 'available'}</td><td>${KD.scopeChip(i.src)}</td><td>${i.cred ? `<span class="mono">${i.cred}</span>` : '—'}</td><td>${i.z === 'right' ? '<span class="tag live">live</span>' : '<span class="tag fixed">on restart</span>'}</td><td class="muted">${i.clip || i.note || ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted" style="padding:30px;text-align:center">Nothing matches.</td></tr>'}</tbody></table></div>`;
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; draw(); });
+  document.querySelectorAll('[data-data]').forEach(b => b.onclick = () => { S.data = b.dataset.data; S.f = 'all'; S.q = ''; draw(); });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.f = S.f === b.dataset.f ? 'all' : b.dataset.f; draw(); });
+  const q = $('#q'); q.oninput = e => { S.q = e.target.value; const p = q.selectionStart; draw(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
+}
+function wires() {
+  const cv = $('#canvas'); if (!cv) return; const c = cv.getBoundingClientRect(), css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const gl = $('#g-l').getBoundingClientRect(), gr = $('#g-r').getBoundingClientRect(), sx = cv.scrollLeft, sy = cv.scrollTop; let out = '';
+  const svg = $('#wires'); svg.style.height = cv.scrollHeight + 'px'; svg.style.width = cv.scrollWidth + 'px';
+  document.querySelectorAll('.grp[data-wire]').forEach(g => {
+    const h = (g.querySelector('.grp-h') || g).getBoundingClientRect(), left = g.dataset.side === 'l', n = +g.dataset.n; if (!n) return;
+    const x1 = (left ? h.right : h.left) - c.left + sx, y1 = h.top + Math.min(h.height, 34) / 2 - c.top + sy, t = left ? gl : gr, ty = t.top + t.height / 2 - c.top + sy;
+    const x2 = (left ? t.left : t.right) - c.left + sx, y2 = ty + Math.max(-22, Math.min(22, (y1 - ty) * .1)), mx = (x1 + x2) / 2;
+    out += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${g.dataset.wire === 'mix' ? css('--kd-text-muted') : css('--sc-' + g.dataset.wire)}" stroke-width="${1.2 + Math.log2(n + 1) * .9}" fill="none" opacity="${g.classList.contains('dim') ? .12 : .75}"/>`;
+  });
+  svg.innerHTML = out;
+}
+window.addEventListener('resize', () => requestAnimationFrame(wires));
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — New sandbox</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
+.left { padding: 28px 40px 60px; min-width: 0; }
+.inner { max-width: 760px; margin: 0 auto; }
+.hero { margin-bottom: 26px; } .hero h1 { font-size: 26px; letter-spacing: -.015em; } .hero p { color: var(--kd-text-secondary); margin-top: 4px; }
+.clone { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 12.5px; color: var(--kd-text-secondary); border: 1px solid var(--kd-accent-dim); background: color-mix(in srgb, var(--kd-accent) 8%, transparent); }
+.clone svg.i { color: var(--kd-accent); } .clone b { color: var(--kd-text-primary); }
+
+/* steps: numbered, each one a calm card that confirms itself once answered */
+.step { position: relative; padding-left: 46px; margin-bottom: 26px; }
+.step::before { content: ''; position: absolute; left: 13px; top: 32px; bottom: -22px; width: 2px; background: var(--kd-border); }
+.step:last-child::before { display: none; }
+.num { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--kd-bg-card); border: 2px solid var(--kd-border); color: var(--kd-text-secondary); transition: all .2s; }
+.step.done .num { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-on-accent); }
+.step.done .num span { display: none; } .step .num svg.i { width: 13px; stroke-width: 3; display: none; } .step.done .num svg.i { display: block; }
+.st-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; min-height: 28px; padding-top: 3px; }
+.st-h { flex-wrap: wrap; row-gap: 2px; } .st-h b { font-size: 15px; } .st-h span { color: var(--kd-text-muted); font-size: 12px; } .st-h > span:not(.sp) { order: 3; width: 100%; } .st-h a { order: 2; }
+.st-h .sp { flex: 1; } .st-h button.lnk { order: 2; } .st-h a, .st-h button.lnk { color: var(--kd-accent); font-size: 12px; font-weight: 600; text-decoration: none; }
+
+/* project */
+.projects { display: flex; gap: 8px; flex-wrap: wrap; }
+.pj { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; transition: border-color .15s, background .15s, transform .15s; min-width: 190px; }
+.pj:hover { border-color: var(--kd-accent-dim); transform: translateY(-1px); }
+.pj.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.pj .pi { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--sc-repo) 14%, transparent); color: var(--sc-repo); flex: none; } .pj .pi svg.i { width: 14px; }
+.pj b { display: block; font-size: 13px; font-family: var(--mono); font-weight: 600; } .pj small { display: block; color: var(--kd-text-muted); font-size: 11px; }
+.pj.other { border-style: dashed; color: var(--kd-text-secondary); min-width: 0; } .pj.other .pi { background: var(--kd-bg); color: var(--kd-text-muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.fld label { display: block; font-size: 11.5px; color: var(--kd-text-muted); margin-bottom: 5px; }
+.inp { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 9px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); transition: border-color .15s; }
+.inp:focus-within { border-color: var(--kd-accent); }
+.inp input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--kd-text-primary); font-family: var(--mono); font-size: 12.5px; }
+.inp svg.i { width: 14px; color: var(--kd-text-muted); } .inp .hint { font-size: 11px; color: var(--kd-text-muted); white-space: nowrap; }
+
+.pj.scratch .pi { background: color-mix(in srgb, var(--sc-builtin) 18%, transparent); color: var(--kd-text-secondary); }
+.wsnote { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 11px; border: 1px dashed var(--kd-border); font-size: 12.5px; color: var(--kd-text-secondary); animation: rise .25s ease; }
+.wsnote svg.i { width: 15px; color: var(--kd-text-muted); margin-top: 1px; } .wsnote b { color: var(--kd-text-primary); }
+.srcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.src { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; transition: border-color .15s, background .15s; }
+.src:hover { border-color: var(--kd-accent-dim); }
+.src.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.src .pi { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--kd-bg); color: var(--kd-accent); flex: none; } .src .pi svg.i { width: 14px; }
+.src b { display: block; font-size: 13px; } .src small { display: block; color: var(--kd-text-muted); font-size: 11.5px; }
+.inp.big { height: 42px; } .inp.big .btn { height: 28px; }
+.recent { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .recent > span { font-size: 11px; color: var(--kd-text-muted); margin-right: 2px; }
+.recent button { height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-family: var(--mono); font-size: 11.5px; color: var(--kd-text-secondary); }
+.recent button:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); } .recent button.on { border-color: var(--kd-accent); color: var(--kd-accent); }
+/* templates */
+.tpls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tc { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; transition: border-color .15s, background .15s, transform .15s; min-height: 108px; }
+.tc:hover { border-color: var(--kd-accent-dim); transform: translateY(-1px); }
+.tc.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.tc .top { display: flex; align-items: center; gap: 7px; } .tc .top .si { color: var(--sc); display: flex; } .tc .top .si svg.i { width: 13px; }
+.tc .top b { font-size: 13px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc p { font-size: 12px; color: var(--kd-text-secondary); flex: 1; }
+.tc .meta { display: flex; gap: 10px; font-size: 11px; color: var(--kd-text-muted); } .tc .meta span { display: inline-flex; align-items: center; gap: 3px; } .tc .meta svg.i { width: 11px; }
+.tc .ck { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border-radius: 50%; background: var(--kd-accent); color: var(--kd-on-accent); display: none; place-items: center; } .tc.on .ck { display: grid; } .tc .ck svg.i { width: 11px; stroke-width: 3; }
+.tc .sug { font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--kd-accent); }
+.tc.on .sug { display: none; }
+.more-t { display: flex; align-items: center; justify-content: center; gap: 6px; border-style: dashed; color: var(--kd-text-secondary); font-size: 12.5px; font-weight: 600; min-height: 108px; } .more-t svg.i { width: 14px; }
+.no-t { border-style: dashed; } .no-t.on { border-style: solid; }
+.custom { margin-top: 12px; padding: 4px 16px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--sc-sandbox) 35%, var(--kd-border)); background: var(--kd-bg-subtle); animation: rise .25s ease; }
+.cu-h { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--kd-border); font-size: 13px; } .cu-h svg.i { width: 14px; color: var(--sc-sandbox); } .cu-h span { color: var(--kd-text-muted); font-size: 12px; }
+.cu-r { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--kd-border) 60%, transparent); }
+.cu-k { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--kd-text-secondary); } .cu-k svg.i { width: 13px; color: var(--kd-text-muted); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chp { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-family: var(--mono); font-size: 11.5px; color: var(--kd-text-secondary); transition: border-color .15s, color .15s; }
+.chp.add { border-style: dashed; } .chp.add:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); }
+.chp.on { border-color: color-mix(in srgb, var(--sc-sandbox) 55%, transparent); color: var(--sc-sandbox); background: color-mix(in srgb, var(--sc-sandbox) 10%, var(--kd-bg-card)); }
+.chp svg.i { width: 11px; } .chp .ki { display: inline-flex; } .chp button { display: inline-flex; color: inherit; opacity: .7; } .chp button:hover { opacity: 1; }
+.chin { height: 26px; width: 150px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg); color: var(--kd-text-primary); font-family: var(--mono); font-size: 11.5px; outline: none; } .chin:focus { border-color: var(--kd-accent); }
+.cu-n { font-size: 11px; color: var(--kd-text-muted); margin-left: 4px; }
+.custom .chk { margin-top: 12px; }
+.params { margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; animation: rise .25s ease; }
+.seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); }
+.seg button { height: 30px; padding: 0 14px; border-radius: 6px; font-family: var(--mono); font-size: 12px; color: var(--kd-text-secondary); transition: background .15s, color .15s; } .seg button.on { background: var(--kd-accent); color: var(--kd-on-accent); font-weight: 600; }
+.ph { font-size: 11px; color: var(--kd-text-muted); margin-top: 6px; display: flex; gap: 5px; align-items: center; } .ph svg.i { width: 11px; }
+
+/* agent */
+.tlist { display: flex; flex-direction: column; gap: 6px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; transition: border-color .15s, background .15s; width: 100%; }
+.trow:hover { border-color: var(--kd-accent-dim); }
+.agrow { cursor: pointer; min-height: 60px; } .agrow .agl { flex: none; display: flex; } .agrow .agl img, .agrow .agl .agf { width: 30px; height: 30px; border-radius: 8px; }
+.agrow .vp.mdl { flex: none; } .agrow .agst { flex: none; min-width: 92px; } .agrow .btn.sm { flex: none; height: 28px; font-size: 12px; }
+.aglist .trow.all { min-height: 0; }
+.agrow .agst.ok i { background: var(--kd-text-secondary); box-shadow: none; }
+.trow.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.trow .si { color: var(--sc); display: flex; flex: none; } .trow .si svg.i { width: 15px; }
+.trow .tx { flex: 1; min-width: 0; } .trow .tx b { display: flex; align-items: center; gap: 8px; font-size: 13px; } .trow .tx small { display: block; font-size: 12px; color: var(--kd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow .tx em { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--kd-accent); }
+.trow .meta { display: flex; gap: 10px; font-size: 11px; color: var(--kd-text-muted); flex: none; } .trow .meta span { display: inline-flex; align-items: center; gap: 3px; } .trow .meta svg.i { width: 11px; }
+.trow .ck { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 1.5px solid var(--kd-border); color: transparent; } .trow.on .ck { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-on-accent); } .trow .ck svg.i { width: 11px; stroke-width: 3; }
+.trow.off { opacity: .45; cursor: not-allowed; }
+.fromsb { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 12.5px; color: var(--kd-text-secondary); } .fromsb svg.i { width: 15px; color: var(--kd-text-muted); flex: none; } .fromsb .lb { margin-left: auto; white-space: nowrap; }
+.lnkrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--kd-text-secondary); } .lnkrow .vsw button { height: 28px; padding: 0 11px; font-size: 12px; }
+.tmname { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; } .tmname label { display: block; font-size: 12px; color: var(--kd-text-secondary); margin-bottom: 6px; } .tmname .inp input { font-family: inherit; }
+a.czb { display: inline-flex; align-items: center; text-decoration: none; color: inherit; } a.czb.dis { opacity: .45; pointer-events: none; }
+.trow.no-t { border-style: dashed; } .trow.no-t.on { border-style: solid; }
+.trow.all { background: transparent; border-style: dashed; color: var(--kd-text-secondary); } .trow.all > svg.i { width: 15px; color: var(--kd-accent); } .trow.all b { color: var(--kd-accent); font-size: 12.5px; }
+.agf.sm, img.sm { width: 28px; height: 28px; border-radius: 8px; } .agf.sm svg.i { width: 15px; }
+.more-a { border-style: dashed !important; color: var(--kd-text-secondary); } .more-a > svg.i { width: 34px; height: 34px; padding: 8px; color: var(--kd-accent); }
+.agents { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ag { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); transition: border-color .15s, background .15s, transform .15s; font-size: 12.5px; }
+.ag:hover { border-color: var(--kd-accent-dim); transform: translateY(-1px); }
+.ag.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.ag img { width: 34px; height: 34px; border-radius: 9px; } .ag small { color: var(--kd-text-muted); font-size: 10.5px; margin-top: -4px; min-height: 13px; }
+.model { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-subtle); font-size: 12.5px; animation: rise .25s ease; }
+.model > svg.i { width: 16px; color: var(--kd-text-muted); } .model .t { flex: 1; } .model .t small { display: block; color: var(--kd-text-muted); font-size: 11px; }
+.model .lk { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; color: var(--sc-org); } .model .lk svg.i { width: 11px; }
+.model .seg button { font-family: inherit; }
+
+/* credentials mapping */
+.creds { display: flex; flex-direction: column; gap: 8px; }
+.cr { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 12.5px; animation: rise .25s ease; }
+.cr > svg.i { width: 15px; color: var(--sc); } .cr .arr { color: var(--kd-text-muted); } .cr .ok { margin-left: auto; display: inline-flex; gap: 5px; align-items: center; color: #7ee2a8; font-size: 11.5px; } .cr .ok svg.i { width: 12px; }
+.cr select { background: var(--kd-bg); border: 1px solid var(--kd-border); border-radius: 6px; color: var(--kd-text-primary); font-family: var(--mono); font-size: 12px; height: 28px; padding: 0 6px; outline: 0; }
+.none-c { font-size: 12.5px; color: var(--kd-text-muted); padding: 10px 0; }
+
+/* right: live preview, same component as the panel */
+.right { border-left: 1px solid var(--kd-border); background: var(--kd-bg-subtle); display: flex; flex-direction: column; min-height: 0; }
+.pv-h { padding: 20px 20px 16px; border-bottom: 1px solid var(--kd-border); }
+.pv-h .eyebrow { display: flex; gap: 6px; align-items: center; }
+.pv-h h2 { font-size: 18px; margin: 8px 0 2px; transition: opacity .2s; } .pv-h p { color: var(--kd-text-secondary); font-size: 12px; }
+.pv-b { flex: 1; padding: 14px 20px; }
+.pv-b.flash { animation: flash .45s ease; }
+.pv-f { padding: 14px 20px 16px; border-top: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.savecfg { margin-bottom: 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); }
+.savecfg.on { border-color: var(--kd-accent-dim); } .savecfg .chk { margin: 0; } .savecfg .chk b { color: var(--kd-text-primary); }
+.savecfg input { margin-top: 8px; width: 100%; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--kd-border); background: var(--kd-bg); color: var(--kd-text-primary); font-family: var(--mono); font-size: 12.5px; outline: none; } .savecfg input:focus { border-color: var(--kd-accent); }
+.savecfg small { display: block; margin-top: 5px; font-size: 11px; color: var(--kd-text-muted); }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--kd-text-secondary); margin-bottom: 12px; cursor: pointer; user-select: none; }
+.chk i { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--kd-text-muted); display: grid; place-items: center; color: var(--kd-on-accent); font-style: normal; transition: all .15s; } .chk.on i { background: var(--kd-accent); border-color: var(--kd-accent); } .chk i svg.i { width: 11px; stroke-width: 3; opacity: 0; } .chk.on i svg.i { opacity: 1; }
+.go { width: 100%; height: 44px; justify-content: center; font-size: 14px; }
+.go kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: rgba(13, 27, 46, .18); margin-left: 4px; }
+.go[disabled] { opacity: .5; cursor: not-allowed; }
+.lst { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 12.5px; color: var(--kd-text-secondary); } .lst svg.i { width: 14px; height: 14px; flex: none; } .lst.no { color: #fbbf24; }
+.lrow { display: flex; gap: 10px; } .lrow .go { flex: 1.4; } .czb { flex: 1; height: 44px; justify-content: center; gap: 7px; font-size: 13.5px; } .czb svg.i { width: 14px; height: 14px; } .czb[disabled] { opacity: .45; cursor: not-allowed; }
+.czb .czn { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--kd-on-accent, #0d1b2e); background: var(--sc-sandbox); }
+.cmd { margin-top: 10px; font-size: 11px; color: var(--kd-text-muted); text-align: center; } .cmd code { font-family: var(--mono); color: var(--kd-text-secondary); }
+
+/* launch: the page turns into the progress of the sandbox it is creating */
+.launch { position: fixed; inset: 30px 0 26px 80px; z-index: 40; display: grid; place-items: center; background: rgba(5, 10, 18, .78); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.launch.on { opacity: 1; pointer-events: auto; }
+.lcard { width: 480px; border-radius: 18px; border: 1px solid var(--kd-border); background: var(--kd-bg-subtle); padding: 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); transform: translateY(10px) scale(.98); transition: transform .3s; }
+.launch.on .lcard { transform: none; }
+.lcard .lt { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; } .lcard .lt img { width: 42px; height: 42px; border-radius: 11px; }
+.lcard h3 { font-size: 18px; } .lcard .lt p { color: var(--kd-text-secondary); font-size: 12px; margin-top: 2px; }
+.ls { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 13px; color: var(--kd-text-muted); transition: color .2s; }
+.ls .b { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--kd-border); display: grid; place-items: center; flex: none; transition: all .2s; }
+.ls.run { color: var(--kd-text-primary); } .ls.run .b { border-color: var(--kd-accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+.ls.ok { color: var(--kd-text-secondary); } .ls.ok .b { background: #4ade80; border-color: #4ade80; color: #0b1729; } .ls .b svg.i { width: 12px; stroke-width: 3; display: none; } .ls.ok .b svg.i { display: block; }
+.ls small { margin-left: auto; font-size: 11.5px; color: var(--kd-text-muted); font-family: var(--mono); }
+.lbar { height: 4px; border-radius: 2px; background: var(--kd-bg-card); margin: 16px 0 18px; overflow: hidden; } .lbar i { display: block; height: 100%; width: 0; background: var(--kd-accent); transition: width .5s ease; }
+.lend { display: flex; gap: 8px; } .lend .btn { flex: 1; justify-content: center; text-decoration: none; height: 40px; }
+.lend.wait .btn.primary { opacity: .45; pointer-events: none; }
+@keyframes flash { 0% { opacity: .55; } 100% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ctxl { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 12.5px; color: var(--kd-text-secondary); } .ctxl svg.i { width: 13px; height: 13px; color: var(--kd-text-muted); } .ctxl a { margin-left: 8px; color: var(--kd-accent); cursor: pointer; font-size: 12px; }
+.tsum { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 7%, var(--kd-bg-card)); }
+.tsum .si { color: var(--sc); display: flex; } .tsum .si svg.i { width: 15px; height: 15px; } .tsum .tx { flex: 1; min-width: 0; } .tsum b { font-size: 13.5px; } .tsum small { display: block; font-size: 12px; color: var(--kd-text-muted); }
+.tsum .meta { display: flex; gap: 10px; font-size: 11px; color: var(--kd-text-muted); } .tsum .meta span { display: inline-flex; align-items: center; gap: 3px; } .tsum .meta svg.i { width: 11px; height: 11px; }
+.tsum .lb { color: var(--kd-accent); font-size: 12px; }
+
+.projs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pj2 { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; transition: border-color .15s; }
+.pj2:hover { border-color: var(--kd-accent-dim); } .pj2.on { border-color: var(--kd-accent); background: color-mix(in srgb, var(--kd-accent) 9%, var(--kd-bg-card)); box-shadow: 0 0 0 1px var(--kd-accent); }
+.av2 svg.i { width: 14px; height: 14px; } .recent .pjc i svg.i { width: 10px; height: 10px; }
+.av2 { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; flex: none; background: hsl(var(--h) 45% 22%); color: hsl(var(--h) 80% 78%); }
+.pj2 .tx { min-width: 0; } .pj2 b { display: block; font-size: 13px; } .pj2 small { display: block; font-size: 11px; color: var(--kd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.orsrc { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--kd-text-muted); }
+.orsrc button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px dashed var(--kd-border); color: var(--kd-text-secondary); font-size: 12px; } .orsrc button:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); } .orsrc svg.i { width: 12px; height: 12px; }
+.backp { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--kd-accent); margin-bottom: 8px; } .backp svg.i { width: 12px; height: 12px; transform: rotate(90deg); }
+.recent .pjc { display: inline-flex; align-items: center; gap: 6px; } .recent .pjc i { font-style: normal; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; font-size: 8px; font-weight: 800; background: hsl(var(--h) 45% 22%); color: hsl(var(--h) 80% 78%); }
+
+/* D-51: four sources + analysis */
+.srcs.s4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .srcs.s4 .src { flex-direction: column; align-items: flex-start; padding: 12px 12px 11px; gap: 8px; } .srcs.s4 .src .pi { width: 30px; height: 30px; } .srcs.s4 .src b { font-size: 13px; white-space: nowrap; } .srcs.s4 .src small { font-size: 11.5px; white-space: nowrap; }
+.projs { margin-top: 12px; }
+.an { margin-top: 12px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 12.5px; }
+.an.idle { display: flex; align-items: center; gap: 8px; padding: 10px 12px; color: var(--kd-text-muted); } .an svg.i { width: 14px; height: 14px; }
+.an-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px; } .an-h b { font-size: 13.5px; } .an-h span { color: var(--kd-text-muted); font-size: 12px; } .an-h .sp { flex: 1; } .an-h .lb { color: var(--kd-accent); font-size: 12px; } .an-h .lb svg.i { width: 12px; height: 12px; }
+.an.run { border-color: var(--kd-accent-dim); } .an.run .an-h svg.i { color: var(--kd-accent); animation: sdspin 1.2s linear infinite; }
+.an.done { border-color: color-mix(in srgb, #4ade80 40%, var(--kd-border)); } .an.done .an-h > svg.i { color: #4ade80; }
+.an-steps { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 14px 12px; } .an-steps span { display: inline-flex; align-items: center; gap: 6px; color: var(--kd-text-muted); } .an-steps span.ok { color: var(--kd-text-secondary); } .an-steps span.ok svg.i { width: 12px; height: 12px; color: #4ade80; } .an-steps span.now { color: var(--kd-text-primary); }
+.an-steps i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--kd-border); } .an-steps .now i { border-color: var(--kd-accent); border-top-color: transparent; animation: sdspin .8s linear infinite; }
+.an-found { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; } .an-found span { padding: 1px 8px; border-radius: 6px; background: var(--kd-bg); font-size: 11px; color: var(--kd-text-secondary); }
+.an-sum { display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; border-top: 1px solid var(--kd-border); } .an-sum > div { padding: 10px 14px; border-left: 1px solid var(--kd-border); } .an-sum > div:first-child { border-left: 0; }
+.an-sum small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--kd-text-muted); margin-bottom: 3px; } .an-sum b { font-size: 12.5px; font-weight: 600; } .an-sum b.mono { font-size: 12px; } .an-sum em { display: block; font-style: normal; font-size: 11px; color: var(--kd-text-muted); margin-top: 2px; }
+.an-ed { border-top: 1px solid var(--kd-border); padding: 0 14px 4px; } .an-ed select { height: 30px; border-radius: 8px; border: 1px solid var(--kd-border); background: var(--kd-bg); color: var(--kd-text-primary); padding: 0 8px; font-family: var(--mono); font-size: 12px; }
+.ovr { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 12px; border-radius: 9px; background: color-mix(in srgb, #fbbf24 8%, transparent); border: 1px solid color-mix(in srgb, #fbbf24 30%, transparent); font-size: 12px; color: var(--kd-text-secondary); } .ovr svg.i { width: 13px; height: 13px; color: #fbbf24; } .ovr .lb { margin-left: auto; color: var(--kd-accent); font-size: 12px; }
+.trow .tx em { font-style: normal; }
+
+/* project field + picker (D-52) */
+.pfield { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--kd-accent-dim); background: var(--kd-bg); text-align: left; }
+.pfield:hover { border-color: var(--kd-accent); } .pfield .tx { flex: 1; min-width: 0; } .pfield b { display: block; font-size: 14px; } .pfield small { display: block; font-size: 11.5px; color: var(--kd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfield kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); }
+.recent .pjc.more { color: var(--kd-accent); } .recent .pjc.more svg.i { width: 11px; height: 11px; }
+
+/* D-53: image field + pickers */
+.imgf { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--kd-border); background: var(--kd-bg); text-align: left; } .imgf:hover { border-color: var(--kd-accent-dim); }
+.imgf .tx { flex: 1; min-width: 0; } .imgf b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .imgf small { font-size: 11px; color: var(--kd-text-muted); } .imgf .chg { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--kd-accent); } .imgf .chg svg.i { width: 12px; height: 12px; }
+.v .muted.ed { font-size: 12px; font-style: italic; }
+.an-ed .seg button { white-space: nowrap; font-size: 11.5px; padding: 0 9px; } .an-ed .seg { flex-wrap: nowrap; overflow-x: auto; }
+
+.imgq { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 8px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); font-size: 12.5px; color: var(--kd-text-secondary); }
+.imgq > svg.i { width: 14px; height: 14px; color: var(--kd-text-muted); } .imgq .mono { font-size: 11.5px; } .imgq .seg { margin-left: auto; } .imgq .seg button { white-space: nowrap; font-size: 12px; }
+
+/* D-55: step 2 is the setup itself, one line per thing that will start */
+.setup { border: 1px solid var(--kd-border); border-radius: 12px; background: var(--kd-bg-card); overflow: hidden; }
+.sg { display: flex; align-items: center; gap: 8px; padding: 7px 14px; min-height: 40px; background: var(--kd-bg-subtle); border-top: 1px solid var(--kd-border); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--kd-text-muted); }
+.sg:first-child { border-top: 0; } .sg .sp { flex: 1; } .sg .fr { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; }
+.tplb { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--kd-accent-dim); background: var(--kd-bg); font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--kd-text-primary); }
+.tplb:hover { border-color: var(--kd-accent); } .tplb .si { display: flex; color: var(--sc); } .tplb svg.i { width: 13px; height: 13px; } .tplb > svg.i { color: var(--kd-text-muted); width: 11px; }
+.tplb em { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--kd-accent); }
+.sg kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--kd-border); font-weight: 500; }
+.sr { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto 76px; align-items: center; gap: 4px 12px; padding: 9px 14px; min-height: 44px; border-top: 1px solid color-mix(in srgb, var(--kd-border) 60%, transparent); font-size: 12.5px; }
+.sr .k { display: flex; align-items: center; gap: 7px; color: var(--kd-text-secondary); } .sr .k svg.i { width: 13px; height: 13px; color: var(--kd-text-muted); }
+.sr .v { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; } .sr .v .muted { font-size: 11.5px; color: var(--kd-text-muted); }
+.vp { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--kd-bg); font-family: var(--mono); font-size: 11.5px; color: var(--kd-text-primary); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.vp i { font-style: normal; font-size: 10px; color: var(--kd-text-muted); } .vp button { display: inline-flex; color: var(--kd-text-muted); } .vp button:hover { color: var(--kd-text-primary); } .vp svg.i { width: 10px; height: 10px; }
+.vp.more, .vp.addb { background: transparent; border: 1px dashed var(--kd-border); color: var(--kd-text-secondary); } .vp.addb:hover, .vp.more:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); }
+.sr .fr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+/* D-95: origins hidden unless asked; actions in a quiet colour, the accent only on hover */
+.setup:not(.orig) .sr .fr { visibility: hidden; width: 0; overflow: hidden; } .setup:not(.orig) .sr .det .from { display: none; }
+.setup .sr .act, .setup .sr .sub .lb, .setup .vp.addb { color: var(--kd-text-secondary); } .setup .sr .act:hover, .setup .sr .sub .lb:hover, .setup .vp.addb:hover { color: var(--kd-accent); }
+.sth .orgt { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 6px; font-size: 11.5px; color: var(--kd-text-muted); } .sth .orgt:hover, .sth .orgt.on { color: var(--kd-text-secondary); background: var(--kd-bg); } .sth .orgt svg.i { width: 12px; height: 12px; }
+.from { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--sc, var(--kd-text-muted)); white-space: nowrap; } .from svg.i { width: 11px; height: 11px; } .from.code { --sc: #4ade80; } .from.you { --sc: var(--sc-sandbox); }
+.sr .act { justify-self: end; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--kd-accent); } .sr .act svg.i { width: 11px; height: 11px; transition: transform .15s; } .sr .act.open svg.i { transform: rotate(180deg); }
+.sr .sub { grid-column: 2 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 12px; color: var(--kd-text-muted); } .sr .sub .lb { color: var(--kd-accent); font-weight: 600; font-size: 12px; } .sr .sub .mono { font-size: 11.5px; color: var(--kd-text-secondary); }
+.sr .det { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 4px; padding: 4px 0 2px; } .sr .det div { display: flex; align-items: baseline; gap: 8px; font-size: 12px; } .sr .det .mono { font-size: 11.5px; } .sr .det small { color: var(--kd-text-muted); font-size: 11.5px; flex: 1; min-width: 0; }
+.sr .seg button { white-space: nowrap; font-size: 11.5px; height: 26px; padding: 0 9px; }
+.sr.hl { animation: hl 1.6s ease; } @keyframes hl { 0%, 35% { background: color-mix(in srgb, var(--kd-accent) 18%, transparent); } 100% { background: transparent; } }
+.setup-n { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 12px; color: var(--kd-text-muted); } .setup-n svg.i { width: 13px; height: 13px; }
+.an-next { padding: 0 14px 11px; font-size: 12px; color: var(--kd-text-muted); }
+.pv-note { display: flex; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--kd-border); font-size: 12px; color: var(--kd-text-muted); line-height: 1.45; } .pv-note svg.i { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+/* D-83: the sandbox template heads the whole setup card: every line inherits from it unless marked */
+.sth { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 14px; background: color-mix(in srgb, var(--sc) 7%, var(--kd-bg-subtle)); border-bottom: 1px solid var(--kd-border); box-shadow: inset 3px 0 0 var(--sc); }
+.sth .tl { white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--kd-text-secondary); } .sth .sp { flex: 1; }
+.sth kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); }
+.sth .lg { font-size: 11.5px; color: var(--kd-text-muted); display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; } .sth .lg .from { margin: 0; }
+.sth + .sg { border-top: 0; }
+.sg .tl { white-space: nowrap; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; color: var(--kd-text-secondary); }
+.tplb { white-space: nowrap; } .tplb .mod { line-height: 1; font-size: 10.5px; font-weight: 600; color: var(--sc-sandbox); }
+.sr .det div { align-items: center; min-height: 26px; } .sr .det .rm, .sr .det .lk { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: none; color: var(--kd-text-muted); } .sr .det .rm:hover { background: var(--kd-bg); color: #f87171; } .sr .det .rm svg.i, .sr .det .lk svg.i { width: 11px; height: 11px; }
+.sr .det .md { font-family: var(--mono); font-size: 10.5px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--kd-border); color: var(--kd-text-secondary); } .sr .det .md:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); }
+.sr .det .addr { flex-wrap: wrap; gap: 6px; padding-top: 6px; margin-top: 2px; border-top: 1px dashed color-mix(in srgb, var(--kd-border) 70%, transparent); } .sr .det .addr .muted { font-size: 11.5px; color: var(--kd-text-muted); }
+.sr .det .addr input { height: 26px; min-width: 190px; flex: 1; border-radius: 999px; border: 1px solid var(--kd-border); background: var(--kd-bg); color: var(--kd-text-primary); padding: 0 11px; font-family: var(--mono); font-size: 11.5px; outline: none; } .sr .det .addr input:focus { border-color: var(--kd-accent); }
+.setup-n .lb { color: var(--kd-accent); font-weight: 600; font-size: 12px; } .setup-n.mod { color: var(--kd-text-secondary); } .setup-n.mod > svg.i { color: var(--sc-sandbox); }
+.setup.solo { margin-top: 10px; } .setup.solo .sr { border-top: 0; }
+.vp.agp { gap: 6px; font-family: inherit; font-weight: 600; font-size: 12.5px; } .vp.agp img, .vp.agp .agf { width: 15px; height: 15px; border-radius: 4px; } button.vp:hover { outline: 1px solid var(--kd-accent-dim); }
+.agst { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--kd-text-muted); margin-left: 4px; } .agst i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; } .agst.no { color: #fbbf24; } .agst.no i { background: #fbbf24; } .agst .lb { color: var(--kd-accent); font-weight: 600; font-size: 12px; }
+.sr .akb { display: none; }
+.pms { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 6px; } .pm { padding: 3px 9px; border-radius: 6px; border: 1px solid var(--kd-border); font-size: 11.5px; color: var(--kd-text-secondary); } .pm:hover { border-color: var(--kd-accent-dim); color: var(--kd-text-primary); } .pm.on { background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-on-accent); font-weight: 600; }
+.agno { font-style: normal; font-size: 10.5px; font-weight: 600; color: #fbbf24; margin-left: 6px; }
+.vp.mdl svg.i, .vp.agp svg.i { width: 10px; height: 10px; color: var(--kd-text-muted); }
+.row2 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.destb { width: 100%; text-align: left; cursor: pointer; } .destb span { flex: 1; font-size: 13px; color: var(--kd-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .destb:hover { border-color: var(--kd-accent-dim); } .destb svg.i:last-of-type { width: 11px; }
+.destb kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); }
+.dwarn { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12px; color: var(--kd-text-secondary); background: color-mix(in srgb, #fbbf24 8%, transparent); border: 1px solid color-mix(in srgb, #fbbf24 32%, transparent); }
+.dwarn > svg.i { width: 13px; height: 13px; color: #fbbf24; flex: none; } .dwarn span { flex: 1; min-width: 240px; } .dwarn .lb { color: var(--kd-accent); font-weight: 600; font-size: 12px; }
+.dwarn.ok { background: transparent; border: 1px dashed var(--kd-border); color: var(--kd-text-muted); } .dwarn.ok > svg.i { color: var(--kd-text-muted); }
+.cfgb { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; color: var(--kd-text-muted); margin-left: 2px; } .cfgb:hover { background: var(--kd-bg); color: var(--kd-text-primary); } .cfgb svg.i { width: 13px; height: 13px; }
+.setup.sk .sr { min-height: 40px; } .setup.sk.idle { opacity: .55; }
+.skb { display: block; height: 10px; border-radius: 5px; background: var(--kd-bg); } .setup.sk.running .skb { background: linear-gradient(90deg, var(--kd-bg) 0%, color-mix(in srgb, var(--kd-accent) 22%, var(--kd-bg)) 50%, var(--kd-bg) 100%); background-size: 200% 100%; animation: shim 1.1s linear infinite; }
+@keyframes shim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.fresh .setup .sr { animation: rise .35s ease both; } .fresh .setup .sr:nth-child(3) { animation-delay: .05s; } .fresh .setup .sr:nth-child(4) { animation-delay: .1s; } .fresh .setup .sr:nth-child(n+6) { animation-delay: .18s; } .fresh .setup .sr:nth-child(n+8) { animation-delay: .26s; }
+.step:not(.done) .st-h b { color: var(--kd-text-secondary); }
+.sr.agr { grid-template-columns: 104px minmax(0, 1fr) auto auto; } .sr .acts { display: inline-flex; align-items: center; gap: 6px; justify-self: end; }
+.pv-b.pend .sum, .pv-b.pend #bview ~ * { display: none !important; }
+.pv-f.fresh .savecfg, .pv-f.fresh .cmd { display: none; }
+.eon { display: inline-flex; padding: 3px; gap: 3px; border-radius: 11px; background: var(--kd-bg-card); border: 1px solid var(--kd-border); margin-bottom: 12px; }
+.eon button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--kd-text-secondary); } .eon button:hover { color: var(--kd-text-primary); }
+.eon button.on { background: color-mix(in srgb, var(--kd-accent) 16%, var(--kd-bg)); color: var(--kd-text-primary); box-shadow: 0 0 0 1px var(--kd-accent); } .eon svg.i { width: 14px; height: 14px; } .eon button.on svg.i { color: var(--kd-accent); }
+.eon small { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--kd-bg); color: var(--kd-text-muted); }
+.srcs.newsrc { animation: rise .25s ease both; }
+.newhint { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--kd-text-muted); } .newhint svg.i { width: 13px; height: 13px; }
+/* D-92: sections, not a wizard. All of them are visible and editable at once, so no numbers, no line, no ticks; a marker only when something is missing or wrong */
+.step { padding-left: 0; margin-bottom: 30px; } .step::before, .step .num { display: none; }
+.step:not(.done) .st-h b { color: var(--kd-text-primary); }
+.st-h .st-warn { order: 0; font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; color: #fbbf24; background: color-mix(in srgb, #fbbf24 12%, transparent); }
+.step.ghost { opacity: .45; } .step.ghost .st-h { margin-bottom: 0; }
+/* D-69 first run */
+.page.simple .savecfg, .page.simple .cmd { display: none; }
+.fnote { display: flex; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--kd-text-muted); line-height: 1.45; } .fnote svg.i { width: 13px; height: 13px; flex: none; margin-top: 3px; color: var(--kd-accent); } .fnote.ok svg.i { color: #4ade80; } .fnote b { color: var(--kd-text-secondary); }
+.fmore { display: flex; align-items: center; } .fmore .sp { flex: 1; } .fmore .lb { color: var(--kd-accent); font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; } .fmore .lb svg.i { width: 12px; height: 12px; }
+.skb.run { background: linear-gradient(90deg, var(--kd-bg) 0%, color-mix(in srgb, var(--kd-accent) 22%, var(--kd-bg)) 50%, var(--kd-bg) 100%); background-size: 200% 100%; animation: shim 1.1s linear infinite; }
+.fhero { text-align: center; margin: 26px 0 30px; } .fhero img { width: 56px; height: 56px; border-radius: 14px; } .fhero h1 { font-size: 30px; letter-spacing: -.02em; margin-top: 14px; } .fhero p { color: var(--kd-text-secondary); margin: 8px auto 0; max-width: 520px; line-height: 1.5; }
+.fhero.sm p { display: block !important; margin: 2px 0 0; font-size: 13px; max-width: none; }
+.fhero.sm { margin: 0 0 26px; display: flex; align-items: center; gap: 12px; text-align: left; } .fhero.sm img { width: 34px; height: 34px; border-radius: 9px; } .fhero.sm h1 { font-size: 20px; margin: 0; } .fhero.sm p { display: none; }
+.fsrc > label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; } .fsrc.dim .inp { opacity: .45; }
+.inp.big { height: 52px; padding: 0 8px 0 16px; border-radius: 13px; } .inp.big input { font-size: 14.5px; } .inp.big > svg.i { width: 17px; height: 17px; }
+.ftry { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 26px; font-size: 12px; color: var(--kd-text-muted); } .ftry .sp { flex: 1; } .ftry .vp { flex: none; max-width: none; } .ftry .lb, .fc-f .lb, .frb .lb { color: var(--kd-accent); font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .fc-f .lb svg.i { width: 13px; height: 13px; }
+.flab { display: flex; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 600; margin: 18px 0 8px; } .flab small { font-weight: 400; font-size: 12px; color: var(--kd-text-muted); } .fcard .tlist { display: flex; flex-direction: column; gap: 6px; } .fmore { margin-top: 8px; color: var(--kd-accent); font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; } .fmore svg.i { width: 12px; height: 12px; }
+.fcard { margin-top: 26px; animation: rise .3s ease both; } .fc-h { display: flex; align-items: baseline; gap: 9px; margin-bottom: 10px; font-size: 14px; } .fc-h svg.i { width: 15px; height: 15px; align-self: center; color: var(--kd-accent); } .fc-h.ok svg.i { color: #4ade80; } .fc-h span { font-size: 12.5px; color: var(--kd-text-muted); }
+.fcard .setup .sr:first-child { border-top: 0; } .fcard .setup .sr { grid-template-columns: 104px minmax(0, 1fr) auto auto; }
+.fc-f { display: flex; align-items: center; gap: 16px; margin-top: 16px; } .fc-n { flex: 1; display: flex; gap: 8px; font-size: 12.5px; color: var(--kd-text-muted); line-height: 1.45; } .fc-n svg.i { width: 13px; height: 13px; flex: none; margin-top: 3px; } .fc-n b { color: var(--kd-text-secondary); }
+.btn.lg { height: 44px; padding: 0 22px; font-size: 14.5px; border-radius: 11px; } .btn.lg:disabled { opacity: .45; }
+.frb { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 9px 14px; border-radius: 10px; border: 1px dashed var(--kd-accent-dim); font-size: 12.5px; color: var(--kd-text-secondary); } .frb span { flex: 1; } .frb > svg.i { width: 14px; height: 14px; color: var(--kd-accent); }
+.fmore { display: flex !important; width: 100%; margin-top: 10px; } .ftry { flex-wrap: wrap; }
+.inp.big.dim { opacity: .45; } .ftry > span:first-child { display: inline-flex; align-items: center; gap: 6px; } .ftry > span:first-child svg.i { width: 13px; height: 13px; }
+.st-h a svg.i { width: 12px; height: 12px; vertical-align: -1px; }
+.vp.agp.empty { color: var(--kd-accent); border: 1px solid var(--kd-accent-dim); } .vp.agq img, .vp.agq .agf { width: 14px; height: 14px; border-radius: 4px; } .vp.agq { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 12px; }
+.pv-h .eyebrow .sp { flex: 1; } .pv-h .how { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 12px; color: var(--kd-accent); }
+.how h4 { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--kd-text-muted); margin: 20px 0 8px; } .how > p { font-size: 12.5px; line-height: 1.55; color: var(--kd-text-secondary); }
+.how-map { display: flex; align-items: stretch; gap: 6px; } .how-map > div { flex: 1; padding: 10px 8px; border-radius: 10px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: center; } .how-map > div.sb { border: 2px solid var(--kd-accent); }
+.how-map span { display: block; color: var(--kd-text-muted); } .how-map .sb span { color: var(--kd-accent); } .how-map span svg.i { width: 16px; height: 16px; } .how-map b { display: block; font-size: 12px; margin-top: 4px; } .how-map small { font-size: 10.5px; color: var(--kd-text-muted); line-height: 1.3; display: block; margin-top: 2px; }
+.how-map > i { align-self: center; color: var(--kd-text-muted); } .how-map > i svg.i { width: 11px; transform: rotate(-90deg); }
+.how-you { list-style: none; padding: 0; margin: 0; counter-reset: hy; display: flex; flex-direction: column; gap: 8px; } .how-you li { counter-increment: hy; display: grid; grid-template-columns: 24px 1fr; column-gap: 10px; font-size: 12.5px; }
+.how-you li::before { content: counter(hy); grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--kd-border); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--kd-text-muted); }
+.how-you li.now::before { border-color: var(--kd-accent); color: var(--kd-accent); } .how-you li.ok::before { content: '✓'; background: var(--kd-accent); border-color: var(--kd-accent); color: var(--kd-on-accent); } .how-you small { color: var(--kd-text-muted); font-size: 11.5px; }
+.how-kd { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; } .how-kd li { display: flex; gap: 9px; font-size: 12.5px; color: var(--kd-text-muted); line-height: 1.4; } .how-kd b { color: var(--kd-text-secondary); font-weight: 600; }
+.how-kd li > svg.i { width: 13px; height: 13px; flex: none; margin-top: 2px; color: var(--kd-accent); } .how-kd li.ok > svg.i { color: #4ade80; } .how-kd li > i { width: 12px; height: 12px; flex: none; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--kd-accent); border-top-color: transparent; animation: sdspin .8s linear infinite; }
+.how-f { display: flex; gap: 8px; margin-top: 20px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--kd-border); font-size: 12px !important; color: var(--kd-text-muted) !important; } .how-f svg.i { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+.ttip { position: fixed; z-index: 400; width: 320px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-elevated, #111c2e); box-shadow: 0 14px 40px rgba(0,0,0,.45); font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+.ttip.on { opacity: 1; transform: none; } .tt-h { display: flex; align-items: center; gap: 8px; } .tt-h b { font-size: 13.5px; } .ttip > p { color: var(--kd-text-secondary); margin: 4px 0 8px; line-height: 1.4; }
+.tt-r { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--kd-border) 60%, transparent); } .tt-k { display: flex; align-items: center; gap: 6px; color: var(--kd-text-muted); } .tt-k svg.i { width: 12px; height: 12px; }
+.tt-v { display: flex; flex-wrap: wrap; gap: 4px; } .tt-v .mono { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--kd-bg); color: var(--kd-text-primary); } .tt-v i { color: var(--kd-text-muted); font-style: normal; }
+.tt-n { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--sc-org); } .tt-n svg.i { width: 12px; height: 12px; } .tt-f { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--kd-border); color: var(--kd-text-muted); font-size: 11.5px; }
+.inp .fst { display: inline-flex; align-items: center; gap: 7px; flex: none; margin-right: 8px; font-size: 12px; white-space: nowrap; color: var(--kd-text-muted); }
+.inp .fst.ok { color: #4ade80; font-weight: 600; } .inp .fst svg.i { width: 13px; height: 13px; } .inp .fst.run i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--kd-accent); border-top-color: transparent; animation: sdspin .8s linear infinite; }
+.fyc { padding: 11px 12px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); margin-bottom: 18px; font-size: 12px; }
+.fyc-h { display: flex; align-items: baseline; gap: 8px; } .fyc-h svg.i { width: 13px; height: 13px; color: #4ade80; align-self: center; } .fyc-h b { font-size: 13px; } .fyc-h span { color: var(--kd-text-muted); }
+.fyc-f { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; } .fyc-f .mono { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--kd-bg); color: var(--kd-text-secondary); }
+.fyc-n { display: flex; gap: 7px; color: var(--kd-text-muted); line-height: 1.4; } .fyc-n svg.i { width: 12px; height: 12px; flex: none; margin-top: 2px; } .fyc-n b { color: var(--kd-text-secondary); }
+.adv { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; }
+.adv .czn { font-style: normal; font-size: 11px; font-weight: 600; color: var(--sc-sandbox); margin-left: 4px; }
+.adv:hover { border-color: var(--kd-accent-dim); } .adv > svg.i { width: 15px; height: 15px; color: var(--kd-accent); flex: none; } .adv > svg.i:last-child { width: 11px; transform: rotate(-90deg); color: var(--kd-text-muted); }
+.adv span { flex: 1; display: flex; flex-direction: column; } .adv b { font-size: 13px; color: var(--kd-text-primary); } .adv small { font-size: 11.5px; color: var(--kd-text-muted); }
+.how-mapw { margin-top: 12px; } .how-cap { font-size: 11.5px !important; color: var(--kd-text-muted) !important; margin-top: 8px; line-height: 1.45; } .how-cap b { color: var(--kd-text-secondary); font-weight: 600; }
+.pv-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--kd-border); }
+.pvsw { display: flex; margin-top: 12px; } .pvsw button { flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 6px; } .pvsw svg.i { width: 12px; height: 12px; }
+.hero { position: relative; } .czback { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12.5px; font-weight: 600; color: var(--kd-accent); } .czback svg.i { width: 13px; height: 13px; transform: rotate(180deg); }
+.pv-help { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 12px; color: var(--kd-text-muted); } .pv-help:hover { color: var(--kd-accent); } .pv-help svg.i { width: 13px; height: 13px; } .msw svg.i { width: 12px; height: 12px; } .hero h1, .hero > p { padding-right: 250px; }
+.pjb .fst { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-right: 4px; font-size: 12px; white-space: nowrap; color: var(--kd-text-muted); } .pjb .fst.ok { color: #4ade80; font-weight: 600; } .pjb .fst svg.i { width: 13px; height: 13px; } .pjb .fst.run i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--kd-accent); border-top-color: transparent; animation: sdspin .8s linear infinite; } .pjb.ph { border-style: dashed; } .pjb.ph b { color: var(--kd-text-secondary); }
+.av2.neu { --h: 215; } .av2.new { background: transparent !important; border: 1px dashed var(--kd-border); color: var(--kd-accent) !important; }
+.pjn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.pjo { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 11px; border: 1px solid var(--kd-border); background: var(--kd-bg-card); text-align: left; }
+.pjo:hover, .pjo.on { border-color: var(--kd-accent); } .pjo > svg.i { width: 18px; height: 18px; color: var(--kd-accent); flex: none; } .pjo b { display: block; font-size: 13px; } .pjo small { font-size: 11.5px; color: var(--kd-text-muted); }
+.pjc { display: flex; gap: 8px; margin-top: 10px; } .pjc .inp { flex: 1; } .pjc .inp input { font-family: var(--mono); font-size: 12.5px; }
+.pjm { position: fixed; z-index: 380; display: none; flex-direction: column; max-height: 440px; border-radius: 12px; border: 1px solid var(--kd-border); background: var(--kd-bg-elevated, #111c2e); box-shadow: 0 16px 44px rgba(0,0,0,.5); overflow: hidden; }
+.pjm.on { display: flex; animation: rise .14s ease both; }
+.pm-s { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--kd-border); } .pm-s svg.i { width: 15px; height: 15px; color: var(--kd-text-muted); }
+.pm-s input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--kd-text-primary); font: inherit; font-size: 13.5px; } .pm-s kbd, .pjm kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--kd-border); color: var(--kd-text-muted); }
+.pm-l { overflow: auto; padding: 6px; } .pm-l .pg { font-size: 11px; color: var(--kd-text-muted); padding: 8px 10px 4px; font-weight: 600; }
+.pmi { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 8px; text-align: left; } .pmi .tx { flex: 1; min-width: 0; } .pmi b { display: block; font-size: 13px; font-weight: 600; } .pmi small { display: block; font-size: 11.5px; color: var(--kd-text-muted); }
+.pmi .av2 { width: 26px; height: 26px; } .pmi .av2 svg.i { width: 13px; height: 13px; } .pmi .pt { font-size: 11px; color: var(--kd-text-muted); white-space: nowrap; } .pmi > svg.i { width: 13px; height: 13px; color: var(--kd-accent); }
+.pmi:hover, .pmi.act { background: color-mix(in srgb, var(--kd-accent) 12%, transparent); } .pm-sep { height: 1px; background: var(--kd-border); margin: 6px 4px; } .pm-e { padding: 12px 10px; font-size: 12.5px; color: var(--kd-text-muted); }
+.pm-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--kd-border); } .pm-h .lb svg.i { width: 13px; height: 13px; transform: rotate(90deg); color: var(--kd-text-muted); } .pm-b { padding: 4px 14px 14px; }
+</style>
+</head>
+<body>
+<div class="app"><div class="main">
+  <div class="page">
+    <div class="left scroll"><div class="inner" id="form"></div></div>
+    <aside class="right"><div class="pv-h" id="pvh"></div><div class="pv-b scroll" id="pvb"></div><div class="pv-f" id="pvf"></div></aside>
+  </div>
+</div></div>
+<div class="pick" id="pick"><div class="pk" id="pk"></div></div>
+<div class="launch" id="launch"><div class="lcard" id="lcard"></div></div>
+<script src="assets/shell.js"></script>
+<script src="assets/sandboxes.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/pickers.js"></script>
+<script>
+/* D-99: New sandbox template is this page with ?make=template: the same components, minus the agent, plus who can use it */
+const TM = new URLSearchParams(location.search).get('make') === 'template';
+if (TM) document.title = 'Kaiden — New sandbox template';
+KD.mount(window.KD_FIRST ? 'F' : TM ? 'W' : 'N', TM ? 'New sandbox template' : 'New sandbox', 'st');
+{ const q = new URLSearchParams(location.search); if (q.has('repo') && !q.get('from')) { const r = q.get('repo'), nm = r === 'none' ? 'No project' : r.split('/').pop(), c = document.querySelector('.topbar .crumb');
+  if (c) { c.textContent = 'Projects'; c.insertAdjacentHTML('afterend', `<span class="sep">›</span><a href="st-sandboxes.html?project=${encodeURIComponent(r)}" style="color:inherit;text-decoration:none">${nm}</a>`); } } }
+const I = KD.icon, $ = q => document.querySelector(q);
+const QS = new URLSearchParams(location.search), FROM = QS.get('from');
+const AGENTS = [
+  ['Claude Code', { model: ['Claude Sonnet', 'Claude Opus', 'Claude Haiku'] }],
+  ['Codex', { router: 'acme-router' }],
+  ['Goose', { router: 'acme-router' }],
+  ['OpenCode', { model: ['Claude Haiku', 'Claude Sonnet'] }],
+  ['Gemini CLI', { model: ['Gemini Pro', 'Gemini Flash'] }],
+  ['Aider', { model: ['Claude Sonnet', 'Claude Haiku'] }, 'community'],
+  ['Cline', { router: 'acme-router' }, 'community'],
+  ['Amp', { router: 'acme-router' }, 'community'],
+  ['Qwen Code', { model: ['Qwen 3 Coder'] }, 'community'],
+  ['Acme Reviewer', { model: ['Claude Opus'] }, 'company']
+];
+/* D-61: models are a long list, so they get their own searchable picker (mock catalog) */
+const MODELS = [
+  ['Anthropic', 'Claude Opus', 'Most capable, slower'], ['Anthropic', 'Claude Sonnet', 'Balanced, good default for coding'], ['Anthropic', 'Claude Haiku', 'Fastest'],
+  ['OpenAI', 'GPT-5', 'Most capable'], ['OpenAI', 'GPT-5 mini', 'Faster, cheaper'], ['OpenAI', 'GPT-5 Codex', 'Tuned for coding agents'],
+  ['Google', 'Gemini Pro', 'Most capable, very large context'], ['Google', 'Gemini Flash', 'Fast'], ['Google', 'Gemini Flash Lite', 'Fastest'],
+  ['Mistral', 'Devstral', 'Tuned for coding agents'], ['Mistral', 'Codestral', 'Code completion and edits'], ['Mistral', 'Mistral Large', 'General purpose'],
+  ['Alibaba', 'Qwen 3 Coder', 'Open-weight coding model'], ['DeepSeek', 'DeepSeek V3', 'General purpose'], ['DeepSeek', 'DeepSeek R1', 'Reasoning'],
+  ['On this computer', 'qwen3-coder:30b', 'Ollama · 19 GB · nothing leaves your machine'], ['On this computer', 'devstral:24b', 'Ollama · 14 GB · nothing leaves your machine'], ['On this computer', 'llama3.3:70b', 'Ollama · 43 GB · nothing leaves your machine']];
+const AG_PROV = { 'Claude Code': ['Anthropic'], 'Codex': ['OpenAI'], 'Gemini CLI': ['Google'], 'Qwen Code': ['Alibaba', 'On this computer'], 'Acme Reviewer': ['Anthropic'] };
+const modelsFor = n => MODELS.filter(m => !AG_PROV[n] || AG_PROV[n].includes(m[0]));
+const ICONED = ['Claude Code', 'Codex', 'Goose', 'OpenCode', 'Gemini CLI'];
+const RECENT_AG = ['Claude Code', 'Codex', 'Goose'];
+const SEARCH = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>';
+/* more company templates, to show the list at scale */
+[['org-go', 'Go service', 'Go toolchain, Acme modules proxy.'], ['org-java', 'Java service', 'JDK 21, Gradle through the Acme mirror.'], ['org-frontend', 'Frontend app', 'Node 22, Playwright, design tokens.'], ['org-ml', 'ML notebook', 'Python 3.12, GPU, read-only datasets.'], ['user-rust', 'My Rust setup', 'Rust stable, crates.io.'], ['org-infra', 'Infrastructure', 'Terraform plan only; apply stays in CI.']].forEach(t =>
+  KD.templates.push({ id: t[0], scope: t[0].split('-')[0], name: t[1], desc: t[2], files: [{ path: 'payments-api/', mode: 'rw', note: 'Project folder' }], net: [{ host: 'github.com', note: 'Code hosting' }], creds: [], equip: [{ k: 'Image', v: t[1] }] }));
+/* D-87: the Secret Vault and the installed tools at a realistic size. They are created elsewhere (Settings), only picked here */
+const { CREDS, TOOLS_CAT, IMG_CAT, ADDONS } = KD.CAT;
+const VAULT = Object.assign(Object.fromEntries(CREDS.map(c => [c[0], c[3]])), { 'vertex-ai': ['provided by Acme'] });
+
+const SUGGEST = { '': 'builtin-scratch', 'acme/payments-api': 'repo-dev', 'acme/billing-ui': 'user-node', 'acme/ledger': 'org-data', 'acme/auth': 'org-backend' };
+const RECENT = ['~/Dev/acme/payments-api', '~/Dev/acme/billing-ui', '~/Dev/acme/ledger', '~/Dev/acme/auth'];
+/* No template: start from the Kaiden base and add only what this sandbox needs */
+const IMAGES = ['Ubuntu 24.04', 'Node 22', 'Python 3.12'];
+const HOST_SUG = { 'Node 22': ['registry.npmjs.org'], 'Python 3.12': ['pypi.org', 'files.pythonhosted.org'], 'Ubuntu 24.04': [] };
+const TOOL_SUG = TOOLS_CAT.map(t => [t[0], t[1]]);
+const NONE = { id: 'none', scope: 'sandbox', name: 'No template', desc: '', files: [{ path: 'payments-api/', mode: 'rw', note: 'Project folder' }], net: [], creds: [], equip: [] };
+KD.templates.push(NONE);
+const syncNone = () => {
+  const c = S.custom;
+  NONE.net = c.hosts.map(h => ({ host: h, note: 'Added for this sandbox' }));
+  NONE.creds = c.creds.map(n => ({ name: n, note: 'Chosen for this sandbox' }));
+  NONE.equip = [{ k: 'Image', v: c.image }, { k: 'Size', v: '2 CPU · 4 GiB' }].concat(c.tools.map(t => ({ k: t[0], v: t[1] })));
+  NONE.files = S.src === 'none' ? [{ path: '~/workspace', mode: 'rw', note: 'Empty folder inside the sandbox' }] : [{ path: 'payments-api/', mode: 'rw', note: 'Project folder' }];
+};
+const repoOf = p => { const m = (p || '').replace(/\.git$/, '').match(/([^/]+\/[^/]+)\/?$/); return m ? m[1] : ''; };
+const S = {
+  repo: QS.get('repo') === 'none' || QS.has('first') ? '' : (QS.get('repo') || 'acme/payments-api'), t: QS.get('t') || null, agent: 'Claude Code', model: 'Claude Sonnet', params: {}, branch: '', openAfter: true,
+  vault: { github: 'github-stevan' }, showAll: false, saveCfg: null, cfgName: '', custom: { image: 'Ubuntu 24.04', hosts: [], creds: [], tools: [], save: false }, src: 'folder', path: '', url: 'https://github.com/acme/payments-api'
+};
+S.src = S.repo ? 'folder' : 'none'; S.path = S.repo ? '~/Dev/' + S.repo : RECENT[0];
+{ const pi = KD.projectInfo(S.repo); if (pi && pi.kind === 'git') { S.src = 'git'; S.url = pi.url; } else if (pi && pi.path) S.path = pi.path; }
+/* your projects: the same list as the sidebar (D-48) */
+const MYPROJ = [...new Set(KD_SB.map(x => x.repo).filter(Boolean).concat(KD.addedProjects().map(p => p.id)))];
+const hueOf = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7), iniOf = t => t.split(/[-_]/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+/* D-51: four sources. 'kind' is what the user picked; S.src stays folder | git | none underneath */
+S.kind = FROM || QS.has('repo') ? (S.src === 'none' ? 'none' : 'project') : (MYPROJ.length ? 'project' : 'folder');
+/* D-69: first run. Nothing exists yet: one field, the same analysis, and the full flow one click away */
+const FIRST = QS.has('first');
+/* D-79: one New sandbox flow. Simple by default for everyone; the full form is its advanced settings */
+S.orig = false; /* D-95: where each line comes from is optional, off by default */
+S.fine = QS.has('advanced') || QS.has('save'); S.agentSet = !FIRST; S.how = false;
+if (FIRST) { S.kind = 'new'; S.src = 'folder'; S.path = ''; S.url = ''; }
+const noAgent = () => FIRST && !S.agentSet;
+const FOUND_AG = ['Claude Code', 'Codex', 'Gemini CLI'];
+/* openshell-build-image: analyse a folder or repository, propose an image, add-ons and resources */
+const PROFILES = {
+  node: { stack: 'Node.js service', lang: 'TypeScript · Fastify', pm: 'pnpm', files: ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', 'docker-compose.yml'],
+    image: 'node:22-bookworm + pnpm 9', images: ['node:22-bookworm + pnpm 9', 'node:20-bookworm + pnpm 9', 'kaiden/base'], install: 'pnpm install --frozen-lockfile',
+    addons: [['Postgres 16', 'docker-compose.yml declares a postgres service', 1], ['Playwright browsers', '@playwright/test in devDependencies', 1], ['Redis 7', 'not detected', 0], ['Docker in the sandbox', 'not needed', 0]],
+    size: '4 CPU · 8 GiB', sizes: ['2 CPU · 4 GiB', '4 CPU · 8 GiB', '8 CPU · 16 GiB'], why: '1,240 dependencies, 380 MB checkout', hosts: ['registry.npmjs.org', 'github.com'] },
+  python: { stack: 'Python ML service', lang: 'Python 3.12 · FastAPI · PyTorch', pm: 'uv', files: ['pyproject.toml', 'uv.lock', 'notebooks/', 'models/README.md'],
+    image: 'python:3.12 + uv + CUDA 12.4', images: ['python:3.12 + uv + CUDA 12.4', 'python:3.12 + uv', 'kaiden/base'], install: 'uv sync --frozen',
+    addons: [['GPU (CUDA 12.4)', 'torch with CUDA wheels in uv.lock', 1], ['JupyterLab', 'notebooks/ folder found', 1], ['Postgres 16', 'not detected', 0], ['Docker in the sandbox', 'not needed', 0]],
+    size: '8 CPU · 32 GiB · 1 GPU', sizes: ['4 CPU · 16 GiB', '8 CPU · 32 GiB · 1 GPU', '16 CPU · 64 GiB · 2 GPU'], why: 'PyTorch training scripts, 2.1 GB checkout', hosts: ['pypi.org', 'files.pythonhosted.org', 'huggingface.co'] }
+};
+/* image catalog (D-53): suggested, OpenShell community, company, or your own */
+/* add-on catalog (D-53) */
+const onAddons = () => Object.keys(S.an.addons).filter(k => S.an.addons[k]);
+const addonWhy = k => { const P = S.an.prof && PROFILES[S.an.prof], d = P && P.addons.find(a => a[0] === k); return d && d[2] ? 'detected: ' + d[1] : (ADDONS.find(a => a[1] === k) || [0, 0, 'added by you'])[2]; };
+const profileFor = name => /pricing|ml|model|engine/.test(name) ? 'python' : 'node';
+const newOv = () => ({ removed: [], mode: {}, files: [], net: [], creds: [], tools: [] });
+S.ov = newOv();
+const ovCount = () => { const O = S.ov; return O.removed.length + Object.keys(O.mode).length + O.files.length + O.net.length + O.creds.length + O.tools.length; };
+const ovCli = () => { const O = S.ov; return (envDetected() ? '' : S.tAdd.added.map(k => ' --addon ' + k.toLowerCase().split(' ')[0]).join('') + S.tAdd.removed.map(k => ' --without-addon ' + k.toLowerCase().split(' ')[0]).join('')) + O.net.map(h => ' --allow-host ' + h).join('') + O.creds.map(c => ' --credential ' + c).join('') + O.files.map(f => ` --mount ${f}:${O.mode['files:' + f] || 'ro'}`).join('') + O.tools.map(t => ` --${t[0].toLowerCase()} ${t[1]}`).join('') + O.removed.map(k => ' --remove ' + k.replace(/^\w+:(Skill|MCP|Knowledge)?/, '')).join(''); };
+S.an = { state: 'idle', key: '', prof: null, image: '', size: '', addons: {}, edit: false };
+const DET = { id: 'detected', scope: 'sandbox', name: 'Detected setup', desc: '', files: [], net: [], creds: [], equip: [], addonsList: [] };
+KD.templates.push(DET);
+function syncDet() {
+  const P = S.an.prof && PROFILES[S.an.prof], name = short(); if (!P) return;
+  DET.desc = `Proposed by openshell-build-image for ${name}`;
+  DET.files = [{ path: name + '/', mode: 'rw', note: 'Project folder', project: 1 }];
+  DET.net = P.hosts.map(h => ({ host: h, note: 'Needed to install dependencies' }));
+  DET.creds = S.src === 'git' ? [{ name: 'github', where: 'github.com', note: 'To clone and push' }] : [];
+  DET.equip = [{ k: 'Image', v: S.an.image }, { k: 'Size', v: S.an.size }];
+  DET.addonsList = onAddons().map(k => ({ v: k, note: addonWhy(k), src: 'sandbox' }));
+}
+/* D-54: environment (image, add-ons, resources) from the code; rules from the template.
+   D-55: step 2 lists the result line by line, so what starts is what is on screen */
+const isDet = () => (S.kind === 'folder' || S.kind === 'git') && S.an.state === 'done' && !(CTX_TPL && !S.openTpl);
+const envDetected = () => (S.kind === 'folder' || S.kind === 'git') && S.an.state === 'done' && !(pinsImage(S.t) && S.useTplImg);
+const SIZES = ['2 CPU · 4 GiB', '4 CPU · 8 GiB', '8 CPU · 16 GiB'];
+const pinsImage = id => { const t = KD.byId(id); return !!t && (t.scope === 'org' || t.scope === 'user') && !!(t.equip || []).find(e => e.k === 'Image'); };
+const tplImage = id => ((KD.byId(id).equip || []).find(e => e.k === 'Image') || {}).v;
+/* D-72: each analysis stage stays on screen long enough to be read */
+const AN_STEP = 1100;
+function analyze() {
+  const key = S.src === 'git' ? S.url : S.path; if (!key || /\/$/.test(key)) { S.an.state = 'idle'; return; }
+  if (S.an.key === key && S.an.state !== 'idle') return;
+  const prof = profileFor(short()), P = PROFILES[prof];
+  S.an = { state: 'running', key, prof, step: 0, image: P.image, size: P.size, addons: Object.fromEntries(P.addons.map(a => [a[0], !!a[2]])), edit: false };
+  const tick = () => { if (S.an.key !== key) return; S.an.step++; if (S.an.step < 4) { form(); preview(false); setTimeout(tick, AN_STEP); } else { S.an.state = 'done'; S.an.fresh = true; syncDet(); S.useTplImg = false; draw(true); S.an.fresh = false; } };
+  setTimeout(tick, AN_STEP);
+}
+/* most recently used first: order of sandboxes (newest first), then the rest */
+const RECENT_PJ = [...new Set(KD_SB.map(x => x.repo).filter(Boolean))];
+const tplCount = r => r === 'acme/payments-api' ? '3 templates of its own' : 'inherited templates';
+function projField() {
+  const r = S.repo, n = S.repo.split('/').pop(), pi = KD.projectInfo(S.repo), rec = RECENT_PJ.filter(x => x !== S.repo).slice(0, 3);
+  return `<button class="pfield" data-pick="proj"><span class="av2" style="--h:${hueOf(n)}" title="${KD.projectKindLabel(r)}">${KD.projectIcon(r)}</span><span class="tx"><b>${n}</b><small class="mono">${pi && pi.kind === 'git' ? pi.url.replace(/^https:\/\//, '') : (pi && pi.path) || (KD.projectKind(S.repo) === 'git' ? 'github.com/' + S.repo : '~/Dev/' + S.repo)}</small></span><span class="pt">${tplCount(S.repo)}</span><span class="chg">Change${I('chev')}</span></button>
+    ${rec.length ? `<div class="recent"><span>Recent</span>${rec.map(x => { const m = x.split('/').pop(); return `<button class="pjc" data-proj="${x}"><i style="--h:${hueOf(m)}">${KD.projectIcon(x)}</i>${m}</button>`; }).join('')}${MYPROJ.length > 4 ? `<button class="pjc more" data-pick="proj">${SEARCH}All ${MYPROJ.length}</button>` : ''}</div>` : ''}`;
+}
+const pickProjectKind = r => { S.kind = 'project'; pickProject(r); };
+const pickProject = repo => { const pi = KD.projectInfo(repo); if (pi && pi.kind === 'git') { S.src = 'git'; S.url = pi.url; } else if (!pi && KD.projectKind(repo) === 'git') { S.src = 'git'; S.url = 'https://github.com/' + repo; } else { S.src = 'folder'; S.path = pi && pi.path ? pi.path : '~/Dev/' + repo; } };
+let openWith = 'Kaiden terminal';
+try { openWith = { kaiden: 'Kaiden terminal', vscode: 'VS Code', orca: 'Orca', herdr: 'HerdR' }[localStorage.getItem('kd-open-with') || 'kaiden']; } catch (e) { /* storage unavailable */ }
+const short = () => S.repo ? S.repo.split('/')[1] : 'scratch';
+const tplsFor = repo => {
+  const list = KD.templates.filter(t => t.id !== 'none' && t.id !== 'detected' && KD.offered(t) && (!FIRST || t.scope === 'builtin')).filter(t => repo ? (!t.noProject && (t.scope !== 'repo' || repo === 'acme/payments-api')) : t.scope !== 'repo');
+  const sug = SUGGEST[repo];
+  return list.sort((a, b) => (b.id === sug) - (a.id === sug));
+};
+/* a project you have: its suggested template. New code: the starter that fits what the analysis found */
+const byCode = repo => !repo ? 'builtin-scratch' : profileFor(repo.split('/')[1]) === 'python' ? 'builtin-python' : 'builtin-node';
+const sugFor = repo => FIRST ? byCode(repo) : SUGGEST[repo] && KD.offered(KD.byId(SUGGEST[repo])) ? SUGGEST[repo] : byCode(repo);
+if (!S.t) S.t = sugFor(S.repo);
+if (FROM) { const src = KD_SB.find(x => x.n === FROM); if (src) { S.agent = src.agent; S.model = src.model ? src.model[0] : null; S.t = src.t; S.repo = src.repo; } }
+/* D-91: a sandbox is named after its project and its template (invoices-svc-node), so it never has the project's own name; the sidebar shows the part after the project */
+const defSbName = () => FROM ? FROM + '-2' : S.src === 'none' ? 'scratch-' + new Date().getHours() + String(new Date().getMinutes()).padStart(2, '0') : short() + '-' + (S.t === 'none' ? 'custom' : KD.byId(S.t).name.split(' · ').pop().split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'dev');
+const autoBranch = () => `kaiden/${short()}-${new Date().getHours()}${String(new Date().getMinutes()).padStart(2, '0')}`;
+S.branch = autoBranch();
+const agentImg = n => `assets/agents/${n.toLowerCase().replace(/ /g, '-')}.png`;
+const agentIcon = (n, c) => ICONED.includes(n) ? `<img class="${c || ''}" src="${agentImg(n)}" alt="">` : `<span class="agf ${c || ''}">${I('bot')}</span>`;
+const agentSub = a => a[1].router ? `Semantic router ${a[1].router}` : a[1].model.map(m => m.replace(/^(Claude|Gemini) /, '')).join(' · ');
+const agentCfg = () => AGENTS.find(a => a[0] === S.agent)[1];
+
+/* the flow adapts to where it was opened from (D-46) */
+const CTX_PROJ = QS.has('repo') && !FROM, CTX_TPL = QS.has('t') && QS.get('t') !== 'none';
+function anPanel(next) {
+  const A = S.an, P = A.prof && PROFILES[A.prof], steps = ['Reading the files', 'Detecting the stack', 'Estimating resources', 'Choosing the image'];
+  if (A.state === 'idle') return `<div class="an idle">${I('zap')}<span>Kaiden will analyse the code with <span class="mono">openshell-build-image</span> and propose an image.</span></div>`;
+  if (A.state === 'running') return `<div class="an run"><div class="an-h">${I('zap')}<b>Analysing ${short()}…</b><span class="mono">openshell-build-image</span></div>
+    <div class="an-steps">${steps.map((t, k) => `<span class="${k < A.step ? 'ok' : k === A.step ? 'now' : ''}">${k < A.step ? I('check') : '<i></i>'}${t}</span>`).join('')}</div></div>`;
+  return `<div class="an done"><div class="an-h">${I('check')}<b>${P.stack}</b><span>${P.lang} · ${P.pm}</span><span class="sp"></span><button class="lb" data-an="redo" title="Analyse again">${I('refresh')}</button></div>
+    <div class="an-found">${P.files.map(f => `<span class="mono">${f}</span>`).join('')}</div>
+    <div class="an-next">${next || 'Image, add-ons and resources proposed from these files: see <b>Your sandbox setup</b> below.'}</div>
+  </div>`;
+}
+/* D-62: where the sandbox runs (as Orca's "Run on"): this computer or a remote OpenShell gateway */
+const DESTS = [['local', 'This computer', 'OpenShell local gateway · Docker', 'This computer'], ['gpu-box', 'gpu-box', 'Remote gateway · ssh stevan@gpu-box · 32 CPU, 1 GPU', 'Remote'], ['team-cluster', 'team-cluster', 'Remote gateway · Kubernetes · shared with your team', 'Remote']];
+S.dest = 'local';
+const destOf = () => DESTS.find(d => d[0] === S.dest), remote = () => S.dest !== 'local', destBlocked = () => remote() && S.src === 'folder';
+const destFld = () => `<div class="fld"><label>Run on</label><button class="inp destb" data-pick="dest">${I(remote() ? 'globe' : 'term')}<span>${destOf()[1]}</span>${I('chev')}</button></div>`;
+const destWarn = () => destBlocked() ? `<div class="dwarn">${I('info')}<span>A folder on this computer cannot be shared with <b>${destOf()[1]}</b>. Run on this computer, or start from the git repository so it is cloned there.</span><button class="lb" data-dest="local">Run on this computer</button><button class="lb" data-kind="git">Use a git repository</button></div>`
+  : remote() && envDetected() ? `<div class="dwarn ok">${I('info')}<span>The image is built here, then pushed to the registry of <b>${destOf()[1]}</b>.</span></div>` : '';
+/* D-60: the agent and its model are one line of the setup, not a step */
+const AG_STATE = { 'Gemini CLI': 'Not signed in', 'Qwen Code': 'Not signed in' };
+S.agOk = {};
+const agentReady = n => { n = n || S.agent; return !AG_STATE[n] || !!S.agOk[n]; };
+/* D-93: the agent is chosen like the template: a list of rows, the agents found on this computer first, the model on the chosen row */
+const AG_DESC = { 'Claude Code': 'Anthropic’s coding agent', Codex: 'OpenAI’s coding agent', 'Gemini CLI': 'Google’s coding agent', Goose: 'Block’s open-source agent', OpenCode: 'Open-source agent for the terminal', Aider: 'Pair programming in the terminal', Cline: 'Autonomous coding agent', Amp: 'Sourcegraph’s coding agent', 'Qwen Code': 'Alibaba’s coding agent', 'Acme Reviewer': 'Acme’s review agent' };
+function agentList() {
+  const list = FOUND_AG.concat(S.agentSet && !FOUND_AG.includes(S.agent) ? [S.agent] : []), def = FIRST ? null : 'Claude Code';
+  const row = n => { const on = S.agentSet && S.agent === n, ready = agentReady(n), c = AGENTS.find(a => a[0] === n)[1], nm = c.model ? modelsFor(n).length : 0;
+    const status = ready ? `<span class="agst ok"><i></i>Ready</span>` : `<span class="agst no"><i></i>${AG_STATE[n]}</span>`;
+    return `<div class="trow agrow ${on ? 'on' : ''}" data-agq="${n}" role="button" tabindex="0"><span class="agl">${agentIcon(n)}</span>
+      <span class="tx"><b>${n}${n === def ? '<em>Your default</em>' : ''}</b><small>${AG_DESC[n] || ''}${FOUND_AG.includes(n) ? ' · installed on this computer' : ''}</small></span>
+      ${on ? (ready ? `<button class="vp mdl" data-pick="model" title="Choose the model">${c.router ? 'Router ' + c.router : S.model || 'Automatic model'}${I('chev')}</button>` : `<button class="btn sm" data-agfix="1">Sign in…</button>`) : `<span class="meta">${c.router ? 'model chosen by a router' : nm ? nm + ' models' : ''}</span>`}
+      ${status}<span class="ck">${I('check')}</span></div>`; };
+  return `<div class="tlist aglist">${list.map(row).join('')}<button class="trow all" data-pick="agent">${SEARCH}<span class="tx"><b>Browse all ${AGENTS.filter(a => KD.ent() || a[2] !== 'company').length} agents</b><small>Install another agent, or choose one you have not used here yet</small></span></button></div>`;
+}
+function agentRow() {
+  if (noAgent()) return `<div class="sr agr none"><span class="k">${I('bot')}Agent</span><div class="v"><button class="vp agp empty" data-pick="agent">Choose an agent${I('chev')}</button><span class="muted">Found on this computer:</span>${FOUND_AG.map(a => `<button class="vp addb agq" data-agq="${a}">${agentIcon(a)}${a}</button>`).join('')}</div><div class="fr"></div><span class="acts"><button class="cfgb" data-agcfg="1" title="Configure agents">${I('sliders')}</button><button class="act" data-pick="agent">Browse</button></span></div>`;
+  const cfg = agentCfg(), ok = agentReady();
+  const from = FROM ? `<span class="from">${I('copy')}Same as ${FROM}</span>` : S.agentPicked ? `<span class="from you">${I('sliders')}You</span>` : `<span class="from">${I('check')}Your default</span>`;
+  return `<div class="sr agr"><span class="k">${I('bot')}Agent</span><div class="v"><button class="vp agp" data-pick="agent" title="Choose the agent">${agentIcon(S.agent)}${S.agent}${I('chev')}</button><button class="vp mdl" data-pick="model" title="Choose the model">${S.model || 'Automatic model'}${I('chev')}</button>${ok ? `<span class="agst ok"><i></i>Ready</span>` : `<span class="agst no"><i></i>${AG_STATE[S.agent]}<button class="lb" data-agfix="1">Sign in</button></span>`}</div><div class="fr">${from}</div><span class="acts"><button class="cfgb" data-agcfg="1" title="Configure agents">${I('sliders')}</button><button class="act" data-pick="agent">Change</button></span></div>`;
+}
+/* add-ons are picked the same way everywhere in the flow (D-58): from the code when it was analysed, else on top of the template's */
+S.tAdd = { added: [], removed: [] };
+const tplAddons = () => KD_B({ repo: S.repo, t: S.t, added: [] }, S.params).addons.map(a => a.v);
+const addonBase = () => envDetected() ? PROFILES[S.an.prof].addons.filter(a => a[2]).map(a => a[0]) : tplAddons();
+const addonList = () => envDetected() ? onAddons() : tplAddons().filter(k => !S.tAdd.removed.includes(k)).concat(S.tAdd.added);
+const addonToggle = k => { const T = S.tAdd, flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : a.concat(v);
+  if (envDetected()) { S.an.addons[k] = !S.an.addons[k]; syncDet(); } else if (tplAddons().includes(k)) T.removed = flip(T.removed, k); else T.added = flip(T.added, k); };
+function addonRow(tpl) {
+  const code = envDetected(), base = addonBase(), list = addonList(), mine = list.some(k => !base.includes(k)) || base.some(k => !list.includes(k));
+  const from = (code ? `<span class="from code">${I('zap')}Your code</span>` : S.t === 'none' || !base.length ? '' : `<span class="from sc-${tpl.scope}">${I(KD.SCOPES[tpl.scope].icon)}${tpl.name}</span>`) + (mine ? `<span class="from you">${I('sliders')}You</span>` : '');
+  return { val: list.map(k => `<span class="vp" title="${code ? addonWhy(k) : base.includes(k) ? 'From ' + tpl.name : 'Added for this sandbox'}">${k}<button data-addon="${k}" title="Remove">${I('x')}</button></span>`).join('') + `<button class="vp addb" data-pick="addon">+ Add an add-on</button>`,
+    from, act: `<button class="act" data-pick="addon" title="Browse the add-on catalog">Browse ${ADDONS.length}</button>`, sig: list.join() };
+}
+/* the effective setup: template rules, plus the environment found in the code */
+function eff() {
+  const r = KD_B({ repo: S.repo, t: S.t, added: [] }, S.params);
+  if (envDetected()) { r.addons = DET.addonsList; r.equip = r.equip.filter(e => e.k !== 'Image' && e.k !== 'Size').concat([{ k: 'Image', v: S.an.image + ' · detected', src: 'sandbox' }, { k: 'Size', v: S.an.size, src: 'sandbox' }]);
+    r.net = r.net.concat(PROFILES[S.an.prof].hosts.filter(h => !r.net.some(n => n.host === h)).map(h => ({ host: h, note: 'Needed to install dependencies', src: 'sandbox', code: 1, key: 'net:' + h }))); r.count.hosts = r.net.filter(n => !n.clip).length; }
+  if (!envDetected()) r.addons = r.addons.filter(a => !S.tAdd.removed.includes(a.v)).concat(S.tAdd.added.map(v => ({ v, src: 'sandbox', note: 'Added for this sandbox' })));
+  /* D-56: in the new-folder flow the list has three origins only (your code, the template, you): no company layer for now */
+  if (isDet() || !KD.ent()) { ['files', 'net', 'creds', 'equip'].forEach(sec => r[sec] = r[sec].filter(x => x.src !== 'org').map(x => { if (x.clip) { x = Object.assign({}, x); delete x.clip; } return x; })); r.clipped = []; }
+  /* D-56: edits made on the setup lines, for this sandbox only */
+  { const O = S.ov, note = 'Added for this sandbox';
+    ['files', 'net', 'creds', 'equip'].forEach(sec => r[sec] = r[sec].filter(x => !O.removed.includes(x.key)));
+    r.files = r.files.map(f => O.mode[f.key] && O.mode[f.key] !== f.mode ? Object.assign({}, f, { mode: O.mode[f.key], edited: 1 }) : f);
+    O.files.forEach(p => r.files.push({ path: p, label: p, mode: O.mode['files:' + p] || 'ro', note, src: 'sandbox', key: 'files:' + p, mine: 1 }));
+    O.net.forEach(h => r.net.push({ host: h, note, src: 'sandbox', key: 'net:' + h, mine: 1 }));
+    O.creds.forEach(n => r.creds.push({ name: n, note, src: 'sandbox', key: 'creds:' + n, mine: 1 }));
+    O.tools.forEach(t => r.equip.push({ k: t[0], v: t[1], note, src: 'sandbox', key: 'equip:' + t[0] + t[1], mine: 1 }));
+    r.tools = r.equip.filter(e => e.k === 'Skill' || e.k === 'MCP'); const live = a => a.filter(x => !x.clip); r.count = { read: live(r.files).length, write: live(r.files).filter(f => f.mode === 'rw').length, hosts: live(r.net).length, creds: r.creds.length }; }
+  if (S.src === 'git') r.files = r.files.map(f => f.project ? Object.assign({}, f, { label: '~/' + short() + ' (clone)', note: 'Cloned inside the sandbox' }) : f);
+  if (!S.repo) { const seen = {}; r.files = r.files.map(f => f.project ? Object.assign({}, f, { label: '~/workspace', path: '~/workspace', mode: 'rw', note: 'Empty folder inside the sandbox' }) : f).filter(f => seen[f.label] ? false : (seen[f.label] = 1)); r.count.read = r.files.filter(f => !f.clip).length; r.count.write = r.files.filter(f => !f.clip && f.mode === 'rw').length; }
+  return r;
+}
+let SIG = null;
+function setupList(tpl, sug) {
+  /* D-97: for a project (no analysis), the environment comes from the template, and the same lines are editable */
+  const code = isDet(), r = eff(), A = S.an, P = PROFILES[A.prof] || { why: '', sizes: SIZES }, ok = a => a.filter(x => !x.clip && !x.removed), none = S.t === 'none', useT = !code || (pinsImage(S.t) && S.useTplImg);
+  const fCode = `<span class="from code">${I('zap')}Your code</span>`, fYou = `<span class="from you">${I('sliders')}You</span>`, fTpl = `<span class="from sc-${tpl.scope}">${I(KD.SCOPES[tpl.scope].icon)}${tpl.name}</span>`;
+  const fromOf = items => { const seen = [], out = []; items.forEach(x => { const k = x.code ? 'code' : (x.mine || x.edited || (none && x.src === 'sandbox')) ? 'you' : 'tpl'; if (!seen.includes(k)) { seen.push(k); out.push(k === 'code' ? fCode : k === 'you' ? fYou : none ? '' : fTpl); } }); return out.join(''); };
+  /* D-89: an open line shows its items once, in the editable list below; the summary pills and the origin column step aside */
+  const sig = {}, row = (key, icon, label, val, from, act, extra, sigv) => { sig[key] = sigv; if (S.rowOpen === key && ['files', 'net', 'creds', 'tools'].includes(key)) { val = `<span class="muted ed">Changes apply to this sandbox only</span>`; from = ''; } return `<div class="sr ${SIG && SIG.t !== S.t && SIG[key] !== sigv ? 'hl' : ''}"><span class="k">${I(icon)}${label}</span><div class="v">${val}</div><div class="fr">${from}</div>${act}${extra || ''}</div>`; };
+  const pills = (key, items, lab) => { const open = S.rowOpen === key, show = items.slice(0, 3); return items.length ? show.map(x => `<span class="vp" title="${x.note || ''}">${lab(x)}</span>`).join('') + (items.length > 3 ? `<button class="vp more" data-row="${key}">+${items.length - 3}</button>` : '') : '<span class="muted">nothing</span>'; };
+  const addUi = {
+    files: () => `<input id="ov-files" placeholder="Share another folder, e.g. ~/Dev/acme/shared-libs (read-only)…">`,
+    net: () => ['api.stripe.com', 'github.com', 'registry.npmjs.org'].filter(h => !r.net.some(n => n.host === h)).slice(0, 2).map(h => `<button class="vp addb" data-ovadd="net" data-v="${h}">+ ${h}</button>`).join('') + `<input id="ov-net" placeholder="Allow another host…">`,
+    creds: () => `<button class="vp addb" data-pick="cred">+ Add a credential</button><span class="muted">${CREDS.length} in your Secret Vault</span>`,
+    tools: () => `<button class="vp addb" data-pick="tool">+ Add a tool</button><span class="muted">${TOOLS_CAT.length} installed</span>` };
+  const detail = (key, items, lab) => S.rowOpen === key ? `<div class="det">${items.map(x => `<div><span class="mono">${lab(x)}</span>${key === 'files' ? (`<button class="md" data-fmode="${x.key}" data-v="${x.mode === 'rw' ? 'ro' : 'rw'}" title="Switch to ${x.mode === 'rw' ? 'read-only' : 'read-write'}">${x.mode === 'rw' ? 'read-write' : 'read-only'}</button>`) : ''}<small>${x.note || ''}</small>${fromOf([x])}${x.project ? '<span class="lk"></span>' : `<button class="rm" data-rm="${x.key}" title="Remove for this sandbox">${I('x')}</button>`}</div>`).join('')}<div class="addr">${addUi[key]()}</div></div>` : '';
+  const tog = key => `<button class="act ${S.rowOpen === key ? 'open' : ''}" data-row="${key}">${S.rowOpen === key ? 'Done' : 'Edit'}${I('chev')}</button>`;
+  const files = ok(r.files), net = ok(r.net), creds = r.creds, tools = r.equip.filter(e => !['Image', 'Size', 'Agent', 'Model'].includes(e.k) && !e.clip);
+  const img = !code ? (S.envImg || tplImage(S.t) || 'kaiden/base') : useT ? tplImage(S.t) : A.image, own = (!code && S.envImg) || (A.imgSrc && A.imgSrc !== 'Suggested by the analysis');
+  const tSize = !code && S.envSize ? S.envSize : (tpl.equip.find(e => e.k === 'Size') || { v: A.size || '2 CPU · 4 GiB' }).v;
+  const html = `<div class="setup ${S.orig ? 'orig' : ''}">
+    <div class="sth sc-${none ? 'sandbox' : tpl.scope}"><span class="tl">${none ? 'No sandbox template' : 'Sandbox template'}</span><button class="tplb sc-${tpl.scope}" data-pick="tpl" title="Change the sandbox template">${none ? 'Choose one' : `<span class="si">${I(KD.SCOPES[tpl.scope].icon)}</span>${tpl.name}${S.t === sug ? '<em>Suggested</em>' : ''}${ovCount() ? '<span class="mod">· edited</span>' : ''}`}${I('chev')}</button><span class="sp"></span>
+      <button class="orgt ${S.orig ? 'on' : ''}" data-orig="1" title="Show which lines come from ${none ? 'you' : tpl.name}, from your code, or from you">${I('eye')}${S.orig ? 'Hide origins' : 'Show origins'}</button>${S.orig && !none ? `<span class="lg">Unmarked lines come from ${tpl.name}</span>` : ''}</div>
+    <div class="sg">Environment</div>
+    ${row('image', 'box', 'Image', `<span class="vp">${img}</span>`, useT ? fTpl : own ? fYou : fCode, `<button class="act" data-pick="image">Change</button>`,
+      code && pinsImage(S.t) ? (useT ? `<div class="sub">Your code suggests <span class="mono">${A.image}</span><button class="lb" data-uti="0">Use that one</button></div>` : `<div class="sub">${tpl.name} suggests <span class="mono">${tplImage(S.t)}</span><button class="lb" data-uti="1">Use it</button></div>`) : '', img)}
+    ${(() => { const a = addonRow(tpl); return row('addons', 'zap', 'Add-ons', a.val, a.from, a.act, '', a.sig); })()}
+    ${row('size', 'sliders', 'Resources', `<span class="vp">${useT ? tSize : A.size}</span>${useT ? '' : `<span class="muted">${P.why}</span>`}`, useT ? (S.envSize ? fYou : fTpl) : fCode, `<button class="act" data-row="size">${S.rowOpen === 'size' ? 'Done' : 'Change'}</button>`, S.rowOpen === 'size' ? `<div class="sub"><div class="seg">${(code ? P.sizes : SIZES).map(z => `<button class="${(useT ? tSize : A.size) === z ? 'on' : ''}" data-size="${z}">${z}</button>`).join('')}</div></div>` : '', useT ? tSize : A.size)}
+    <div class="sg">What the agent may reach</div>
+    ${row('files', 'folder', 'Files', pills('files', files, x => `${x.label}<i>${x.mode === 'rw' ? 'read-write' : 'read-only'}</i>`), fromOf(files), tog('files'), detail('files', files, x => x.label), files.map(x => x.label + x.mode).join())}
+    ${row('net', 'globe', 'Network', pills('net', net, x => x.host), fromOf(net), tog('net'), detail('net', net, x => x.host), net.map(x => x.host).join())}
+    ${row('creds', 'key', 'Credentials', pills('creds', creds, x => x.name), fromOf(creds), tog('creds'), detail('creds', creds, x => `${x.name} <i style="font-style:normal;color:var(--kd-text-muted)">→ ${S.vault[x.name] || (VAULT[x.name] || [])[0] || 'no secret yet'}</i>`), creds.map(x => x.name).join())}
+    ${row('tools', 'tool', 'Tools', tools.length ? pills('tools', tools, x => `${x.v}<i>${x.k}</i>`) : '<span class="muted">none beyond the image</span>', fromOf(tools), tog('tools'), detail('tools', tools, x => `${x.v} <i style="font-style:normal;font-size:10px;color:var(--kd-text-muted)">${x.k}</i>`), tools.map(x => x.v).join())}
+  </div>
+  ${ovCount() ? `<div class="setup-n mod">${I('sliders')}<span><b>${ovCount()} change${ovCount() === 1 ? '' : 's'}</b> on top of ${none ? 'an empty setup' : tpl.name}, for this sandbox only.</span><button class="lb" data-ovreset="1">Reset</button><button class="lb" data-ovsave="1">Save as a new sandbox template</button></div>`
+    : `<div class="setup-n">${I('info')}${none ? 'No template: nothing is reachable yet. Use Edit on a line to add what this sandbox needs.' : `Edit any line: changes apply to this sandbox only, ${tpl.name} itself is not modified.`}</div>`}`;
+  sig.t = S.t; SIG = sig; return html;
+}
+/* D-65: one choice first (a project you have, or something new), then the three new sources only when asked */
+function srcSwitch() {
+  const isNew = S.kind !== 'project', none = !MYPROJ.length;
+  return `${none ? '' : `<div class="eon"><button class="${isNew ? '' : 'on'}" data-kind="project">${I('layers')}<span>Existing project</span><small>${MYPROJ.length}</small></button><button class="${isNew ? 'on' : ''}" data-kind="${isNew ? S.kind : 'new'}">${I('plus')}<span>Something new</span></button></div>`}
+    ${isNew ? `<div class="srcs newsrc">${[['folder', 'folder', 'A folder', 'On this computer'], ['git', 'branch', 'A git repository', 'Cloned in the sandbox'], ['none', 'box', 'Blank workspace', 'Start from nothing']].map(o => `<button class="src ${S.kind === o[0] ? 'on' : ''}" data-kind="${o[0]}"><span class="pi">${I(o[1])}</span><span><b>${o[2]}</b><small>${o[3]}</small></span></button>`).join('')}</div>` : ''}`;
+}
+/* ---------- first run: the simple view. Same state, same analysis, same agent line; the summary reads eff() like the setup list ---------- */
+/* D-82: what the agent works on is one button. Its menu searches projects and brings new code (a folder, a git repository, an empty workspace) */
+const PM = { open: false, q: '', clone: false };
+const PMEL = document.createElement('div'); PMEL.className = 'pjm'; document.body.appendChild(PMEL);
+const NEWOPTS = [['folder', 'folder', 'Add folder…', 'A folder on this computer'], ['git', 'branch', 'Clone a git repository…', 'Cloned inside the sandbox'], ['none', 'box', 'Empty workspace', 'Start from nothing']];
+const looksGit = v => /^(https?:\/\/|git@|github\.com|gitlab\.com)/.test(v.trim()), looksPath = v => /^[~\/.]/.test(v.trim());
+function useCode(v) { if (TM) S.fromSb = null; v = (v || '').trim(); if (!v) return; const git = looksGit(v); S.kind = S.src = git ? 'git' : 'folder'; if (git) S.url = /^http|^git@/.test(v) ? v : 'https://' + v; else S.path = v; S.cloneOpen = false; window.setRepoG(repoOf(git ? S.url : S.path)); analyze(); pmClose(); draw(true); }
+function useEmpty() { if (TM) S.fromSb = null; S.kind = S.src = 'none'; S.path = ''; S.url = ''; S.cloneOpen = false; if (!window.setRepoG('')) S.t = sugFor(''); pmClose(); draw(true); }
+function useProject(r) { S.kind = 'project'; pickProject(r); window.setRepoG(r); pmClose(); draw(true); }
+function projBtn() {
+  const code = S.kind === 'folder' || S.kind === 'git', val = code ? (S.src === 'git' ? S.url : S.path) : '', A = S.an;
+  let ic, name, sub, side = '';
+  if (S.kind === 'project') { const n = S.repo.split('/').pop(), pi = KD.projectInfo(S.repo);
+    ic = `<span class="av2" style="--h:${hueOf(n)}" title="${KD.projectKindLabel(S.repo)}">${KD.projectIcon(S.repo)}</span>`; name = n;
+    sub = pi && pi.kind === 'git' ? pi.url.replace(/^https:\/\//, '') : (pi && pi.path) || (KD.projectKind(S.repo) === 'git' ? 'github.com/' + S.repo : '~/Dev/' + S.repo); side = `<span class="pt">${tplCount(S.repo)}</span>`; }
+  else if (code && val) { const n = short(); ic = `<span class="av2" style="--h:${hueOf(n)}">${I(S.src === 'git' ? 'branch' : 'folder')}</span>`; name = n; sub = val.replace(/^https:\/\//, '');
+    side = A.state === 'running' ? `<span class="fst run"><i></i>${['Reading the files', 'Detecting the stack', 'Estimating resources', 'Choosing the image'][Math.min(A.step || 0, 3)]}…</span>` : A.state === 'done' ? `<span class="fst ok">${I('check')}${PROFILES[A.prof].stack}</span>` : ''; }
+  else if (S.kind === 'none') { ic = `<span class="av2 neu">${I('box')}</span>`; name = TM ? 'No project' : 'Empty workspace'; sub = TM ? 'A template for any folder' : 'Nothing from your machine is shared'; }
+  else return `<button class="pfield pjb ph" id="pjb" data-pjm="1"><span class="av2 neu">${I('folder')}</span><span class="tx"><b>${TM ? 'Choose a project, a sandbox or a folder' : 'Choose a project or folder'}</b><small>${TM ? 'Kaiden reads its files, or keeps what you approved in a sandbox' : 'Your projects, a folder, a git repository, or an empty workspace'}</small></span><span class="chg">${I('chev')}</span></button>`;
+  return `<button class="pfield pjb" id="pjb" data-pjm="1">${ic}<span class="tx"><b>${name}</b><small class="mono">${sub}</small></span>${side}<span class="chg">${I('chev')}</span></button>`;
+}
+const cloneField = id => `<div class="pjc"><div class="inp">${I('branch')}<input id="${id}" placeholder="https://github.com/org/repo" spellcheck="false"></div><button class="btn sm primary" data-pclone="${id}">Clone</button></div>
+  <div class="ftry"><span>Try</span><button class="vp addb" data-fval="https://github.com/acme/pricing-engine">github.com/acme/pricing-engine</button></div>`;
+/* nothing in Kaiden yet: the menu would only hold the new options, so they are laid out flat */
+const pjStep = () => S.kind === 'new' && !MYPROJ.length
+  ? `<div class="pjn">${NEWOPTS.map(o => `<button class="pjo ${o[0] === 'git' && S.cloneOpen ? 'on' : ''}" data-pnew="${o[0]}">${I(o[1])}<span><b>${o[2]}</b><small>${o[3]}</small></span></button>`).join('')}</div>${S.cloneOpen ? cloneField('pjurl0') : ''}`
+  : projBtn();
+function pmOpen() { PM.open = true; PM.q = ''; PM.clone = false; pmDraw(); const i = PMEL.querySelector('input'); if (i) i.focus(); }
+function pmClose() { PM.open = false; PMEL.classList.remove('on'); }
+function pmPlace() { const b = document.getElementById('pjb'); if (!b) return pmClose(); const r = b.getBoundingClientRect(); PMEL.style.left = r.left + 'px'; PMEL.style.width = Math.max(420, r.width) + 'px';
+  const below = innerHeight - r.bottom - 12; PMEL.style.top = (below > 320 || below > r.top ? r.bottom + 6 : Math.max(8, r.top - PMEL.offsetHeight - 6)) + 'px'; }
+function pmDraw() {
+  if (!PM.open) return pmClose();
+  PMEL.innerHTML = PM.clone ? `<div class="pm-h"><button class="lb" data-pback="1">${I('chev')}</button><b>Clone a git repository</b></div><div class="pm-b">${cloneField('pjurl')}</div>`
+    : `<div class="pm-s">${SEARCH}<input id="pmq" placeholder="Search projects, or paste a folder path or git URL" value="${PM.q}" spellcheck="false"><kbd>esc</kbd></div><div class="pm-l" id="pml"></div>`;
+  PMEL.classList.add('on'); pmList(); pmPlace();
+  const q = $('#pmq'); if (q) { q.oninput = () => { PM.q = q.value; pmList(); }; q.onkeydown = pmKey; }
+  const u = $('#pjurl'); if (u) { u.focus(); u.onkeydown = e => { if (e.key === 'Enter') useCode(u.value || 'https://github.com/acme/pricing-engine'); if (e.key === 'Escape') pmClose(); }; }
+}
+function pmList() {
+  const el = $('#pml'); if (!el) return; const q = PM.q.trim(), ql = q.toLowerCase(), hit = r => !ql || r.toLowerCase().includes(ql);
+  const row = (attr, icon, name, sub, side, on) => `<button class="pmi ${on ? 'cur' : ''}" ${attr}>${icon}<span class="tx"><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span>${side || ''}${on ? I('check') : ''}</button>`;
+  const pj = r => { const n = r.split('/').pop(); return row(`data-pp="${r}"`, `<span class="av2" style="--h:${hueOf(n)}">${KD.projectIcon(r)}</span>`, n, KD.projectKindLabel(r), `<span class="pt">${tplCount(r)}</span>`, S.kind === 'project' && S.repo === r); };
+  const rec = RECENT_PJ.filter(hit).slice(0, 4), others = MYPROJ.filter(r => !RECENT_PJ.slice(0, 4).includes(r) && hit(r));
+  let h = q && (looksPath(q) || looksGit(q)) ? row(`data-puse="1"`, `<span class="av2 neu">${I(looksGit(q) ? 'branch' : 'folder')}</span>`, looksGit(q) ? 'Clone ' + q.replace(/^https?:\/\//, '') : 'Use folder ' + q, looksGit(q) ? 'Cloned inside the sandbox, then added to your projects' : 'Added to your projects') : '';
+  if (rec.length) h += `<div class="pg">Recent</div>` + rec.map(pj).join('');
+  if (others.length) h += `<div class="pg">${rec.length ? 'Other projects' : 'Projects'}</div>` + others.map(pj).join('');
+  if (q && !h) h = `<div class="pm-e">No project matches “${q}”. Paste a folder path or a git URL to use it.</div>`;
+  if (TM) { const sbs = tmSbs().filter(x => hit(x.n)); if (sbs.length) h += `<div class="pg">Running sandboxes</div>` + sbs.map(x => row(`data-psb="${x.n}"`, `<span class="av2 neu">${I('shield')}</span>`, x.n, `${x.repo.split('/').pop()} · keeps what you approved there`, x.changes ? `<span class="pt">${x.changes} changes</span>` : '', S.fromSb === x.n)).join(''); }
+  h += (h ? `<div class="pm-sep"></div>` : '') + NEWOPTS.map(o => row(`data-pnew="${o[0]}"`, `<span class="av2 new">${I(o[1])}</span>`, TM && o[0] === 'none' ? 'No project' : o[2], TM && o[0] === 'none' ? 'A template for any folder' : o[3])).join('');
+  el.innerHTML = h; const f = el.querySelector('.pmi'); if (f) f.classList.add('act');
+}
+function pmKey(e) { const it = [...PMEL.querySelectorAll('.pmi')], k = it.findIndex(x => x.classList.contains('act'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = it[(k + (e.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length]; it.forEach(x => x.classList.remove('act')); n.classList.add('act'); n.scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (it[k]) it[k].click(); } else if (e.key === 'Escape') pmClose(); }
+document.addEventListener('click', e => { const t = e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('[data-pjm]')) { e.preventDefault(); return PM.open ? pmClose() : pmOpen(); }
+  const ps = t.closest('[data-psb]'); if (ps) { const x = KD_SB.find(y => y.n === ps.dataset.psb); S.fromSb = x.n; S.kind = 'project'; window.setRepoG(x.repo); S.t = x.t; pmClose(); return draw(true); }
+  const pp = t.closest('[data-pp]'); if (pp) { if (TM) S.fromSb = null; return useProject(pp.dataset.pp); }
+  if (t.closest('[data-puse]')) return useCode(PM.q);
+  const pn = t.closest('[data-pnew]'); if (pn) { const k = pn.dataset.pnew;
+    if (k === 'folder') return useCode('~/Dev/acme/invoices-svc');
+    if (k === 'none') return useEmpty();
+    if (PM.open) { PM.clone = true; return pmDraw(); } S.cloneOpen = !S.cloneOpen; draw(false); const u = $('#pjurl0'); if (u) { u.focus(); u.onkeydown = ev => { if (ev.key === 'Enter') useCode(u.value || 'https://github.com/acme/pricing-engine'); }; } return; }
+  if (t.closest('[data-pback]')) { PM.clone = false; return pmDraw(); }
+  const pc = t.closest('[data-pclone]'); if (pc) { const u = document.getElementById(pc.dataset.pclone); return useCode((u && u.value) || 'https://github.com/acme/pricing-engine'); }
+  const fv = t.closest('[data-fval]'); if (fv) return useCode(fv.dataset.fval);
+  if (PM.open && !t.closest('.pjm')) pmClose(); });
+document.querySelector('.left') && document.querySelector('.left').addEventListener('scroll', () => PM.open && pmPlace());
+addEventListener('resize', () => PM.open && pmPlace());
+/* D-81: Simple / Advanced, always visible at the top of the form */
+/* D-90: three levels. Create (the form), Inspect (the panel, read-only), Customize (one entrance, at the bottom of the panel). No mode switch */
+const modeSw = () => S.fine ? `<button class="czback" data-fine="0">${I('arrow')}Back</button>` : '';
+const czHero = () => `<div class="hero cz">${modeSw()}<h1>Customize the sandbox</h1><p>Branch, where it runs, the image, files, network, credentials and tools. Changes apply to this sandbox only; the template is not modified.</p></div>`;
+function simpleForm() {
+  const isNew = S.kind !== 'project', code = S.kind === 'folder' || S.kind === 'git', blank = S.kind === 'none', val = code ? (S.src === 'git' ? S.url : S.path) : '';
+  const A = S.an, running = code && !!val && A.state === 'running', done = S.kind === 'project' || blank || (code && !!val && A.state === 'done');
+  const hasProj = MYPROJ.length > 0, n = S.repo ? S.repo.split('/').pop() : 'workspace', list = tplsFor(S.repo), sug = sugFor(S.repo);
+  const quick = done ? [list.find(t => t.id === sug), KD.byId(S.t)].concat(list).filter((t, k, a) => t && t.id !== 'none' && a.indexOf(t) === k).slice(0, 3) : [];
+  const st = (k, cls, head, body) => `<div class="step ${cls}"><span class="num"><span>${k}</span>${I('check')}</span>${head}${body}</div>`;
+  const hd = (title, hint, link, warn) => `<div class="st-h"><b>${title}</b>${warn ? `<em class="st-warn">${warn}</em>` : ''}${hint ? `<span>${hint}</span>` : ''}${link ? `<span class="sp"></span>${link}` : ''}</div>`;
+  const P = done && code ? PROFILES[A.prof] : null, stage = ['Reading the files', 'Detecting the stack', 'Estimating resources', 'Choosing the image'][Math.min(A.step || 0, 3)];
+  const fst = running ? `<span class="fst run"><i></i>${stage}…</span>` : P ? `<span class="fst ok" title="Details in the panel on the right">${I('check')}${P.stack}</span>` : '';
+  const sw = hasProj ? `<div class="eon"><button class="${isNew ? '' : 'on'}" data-kind="project">${I('layers')}<span>Existing project</span><small>${MYPROJ.length}</small></button><button class="${isNew ? 'on' : ''}" data-kind="new">${I('plus')}<span>Something new</span></button></div>` : '';
+  const field = `<div class="fld"><div class="inp big ${blank ? 'dim' : ''}">${I(S.src === 'git' && val ? 'branch' : 'folder')}<input id="fcode" value="${val}" placeholder="~/Dev/… or https://github.com/org/repo" spellcheck="false">${fst}<button class="btn sm" data-fbrowse="1">Browse…</button></div></div>
+      ${val ? '' : `<div class="ftry"><span>${blank ? `${I('box')}An empty workspace: nothing from your machine is shared.` : 'Try'}</span>${blank ? '' : ['~/Dev/acme/invoices-svc', 'https://github.com/acme/pricing-engine'].map(v => `<button class="vp addb" data-fval="${v}">${v.replace('https://', '')}</button>`).join('')}<span class="sp"></span><button class="lb" data-fblank="${blank ? 0 : 1}">${blank ? 'Use my code instead' : 'No code yet? Use an empty workspace'}</button></div>`}`;
+  const word = FIRST ? 'starter' : 'sandbox';
+  $('#form').innerHTML = `<div class="hero">${modeSw()}<h1>New sandbox${CTX_PROJ && S.kind === 'project' ? ' in ' + n : ''}</h1><p>Choose your code, a sandbox template and an agent. Kaiden prepares the rest; the panel on the right shows what will run.</p></div>
+    ${FROM ? `<div class="clone">${I('copy')}<span>Cloning <b>${FROM}</b>: same code, sandbox template and agent. It gets its own branch.</span></div>` : ''}
+    ${st(1, done || val ? 'done' : '', hd('What will the agent work on?', hasProj ? 'One of your projects, a folder, a git repository, or an empty workspace' : 'A folder on this computer, a git repository, or an empty workspace'), pjStep())}
+    ${done ? st(2, 'done', hd(`Pick a ${word} template`, `${P ? 'Suggested for a ' + P.stack + '. ' : S.kind === 'project' && S.repo === 'acme/payments-api' ? `${n} has templates of its own. ` : ''}Sets what the agent may change, reach and use. Hover a template to see what is in it.`),
+        `<div class="tlist ${A.fresh ? 'fresh' : ''}">${quick.map(t => trow(t, t.id === sug)).join('')}<button class="trow all" data-pick="tpl">${SEARCH}<span class="tx"><b>Browse all ${list.length} ${word} templates</b><small>${FIRST ? 'The starters Kaiden provides, by language or purpose' : `Search, or filter by built-in, yours${KD.ent() ? ', company' : ''}`}</small></span></button></div>`)
+      : st(2, running ? '' : 'ghost', hd(`Pick a ${word} template`, running ? 'Kaiden is reading your code to suggest one…' : 'Suggested once your code is chosen'),
+        running ? `<div class="tlist">${[52, 38].map((w, k) => `<div class="trow"><span class="skb run" style="width:${w}%;animation-delay:${k * .15}s"></span></div>`).join('')}</div>` : '')}
+    ${st(3, done ? (S.agentSet && agentReady() ? 'done' : '') : 'ghost', hd('Choose an agent', 'Who does the work inside the sandbox, and with which model', '<button class="lnk" data-agcfg="1">Manage agents</button>', done && noAgent() ? 'Required' : done && !agentReady() ? 'Not signed in' : ''), done ? agentList() : '')}`;
+  bind();
+}
+function form() {
+  document.querySelector('.page').classList.toggle('simple', !S.fine);
+  if (TM) return tmForm();
+  if (!S.fine) return simpleForm();
+  if (S.kind === 'new' && !(CTX_PROJ && !S.openSrc)) {
+    $('#form').innerHTML = `${czHero()}
+      <div class="step"><span class="num"><span>1</span>${I('check')}</span><div class="st-h"><b>What will the agent work on?</b></div>${pjStep()}</div>
+      <div class="step ghost"><span class="num"><span>2</span>${I('check')}</span><div class="st-h"><b>Your sandbox setup</b><span>Proposed once you have chosen</span></div></div>
+      <div class="step ghost"><span class="num"><span>3</span>${I('check')}</span><div class="st-h"><b>Agent</b><span>${S.agent} · ${S.model || 'Automatic model'}</span></div></div>`;
+    bind(); return;
+  }
+  const fixedProj = CTX_PROJ && !S.openSrc, fixedTpl = CTX_TPL && !S.openTpl; let n = 0; const num = () => ++n;
+  const frb = '';
+  const pname = S.repo ? S.repo.split('/')[1] : 'a new workspace';
+  const tpl = KD.byId(S.t), ps = tpl.params || [], list = tplsFor(S.repo), sug = sugFor(S.repo);
+  syncNone();
+  const C = S.custom;
+  /* at most 3 rows: the suggested template, the selected one, then the next best fits */
+  const det = (S.kind === 'folder' || S.kind === 'git') && S.an.state === 'done' && !fixedTpl;
+  const quick = [list.find(t => t.id === sug), list.find(t => t.id === S.t)].concat(list).filter((t, k, a) => t && a.indexOf(t) === k).slice(0, 3);
+  const pending = (S.kind === 'folder' || S.kind === 'git') && S.an.state !== 'done' && !fixedTpl;
+  const needs = det ? eff().creds.map(c => c.name) : (tpl.creds || []).map(c => c.name);
+  const cfg = agentCfg();
+  $('#form').innerHTML = `${frb}
+    ${S.fine && !fixedProj ? czHero() : fixedProj ? `<div class="hero">${modeSw()}<h1>${S.fine ? 'Customize the sandbox · ' : 'New sandbox in '}${pname}</h1><p class="ctxl">${S.repo ? `${I('folder')}<span class="mono">${S.src === 'git' ? S.url.replace(/^https:\/\//, '') : S.path}</span>` : `${I('box')}Empty workspace inside the sandbox`}<a data-open="src">Change</a></p></div>`
+      : `<div class="hero">${modeSw()}<h1>New sandbox</h1><p>${fixedTpl ? 'Choose what the agent works on, then pick the agent.' : 'Choose what the agent works on, check the setup, pick the agent.'} Everything on the right updates as you go.</p></div>`}
+    ${FROM ? `<div class="clone">${I('copy')}<span>Cloning <b>${FROM}</b> — same folder, sandbox template and agent. It gets its own branch.</span></div>` : ''}
+    ${fixedProj ? `<div class="step done"><span class="num"><span>${num()}</span>${I('check')}</span><div class="st-h"><b>Where it works</b></div>      <div class="row2">${S.src !== 'none' ? `<div class="fld"><label>Branch</label><div class="inp">${I('branch')}<input id="branch" value="${S.branch}"><span class="hint">new, from main</span></div></div>` : ''}
+        <div class="fld"><label>Sandbox name</label><div class="inp">${I('shield')}<input id="sname" value="${defSbName()}"></div></div>${destFld()}</div>${destWarn()}
+</div>` : `    <div class="step done"><span class="num"><span>${num()}</span>${I('check')}</span>
+      <div class="st-h"><b>What will the agent work on?</b></div>
+      ${pjStep()}
+      ${(S.kind === 'folder' || S.kind === 'git') ? anPanel() : ''}
+      <div class="row2">${S.src !== 'none' ? `<div class="fld"><label>Branch</label><div class="inp">${I('branch')}<input id="branch" value="${S.branch}"><span class="hint">new, from main</span></div></div>` : ''}
+        <div class="fld"><label>Sandbox name</label><div class="inp">${I('shield')}<input id="sname" value="${defSbName()}"></div></div>${destFld()}</div>${destWarn()}
+    </div>
+`}
+    <div class="step ${pending ? '' : 'done'}"><span class="num"><span>${num()}</span>${I('check')}</span>
+      ${fixedTpl ? `<div class="st-h"><b>Sandbox template</b><span>Chosen from ${pname}</span></div>
+      <div class="tsum sc-${tpl.scope}"><span class="si">${I(KD.SCOPES[tpl.scope].icon)}</span><span class="tx"><b>${tpl.name}</b><small>${tpl.desc}</small></span>
+        <span class="meta">${(() => { const r = KD.resolve(S.t); return `<span>${I('folder')}${r.count.write}</span><span>${I('globe')}${r.count.hosts}</span><span>${I('key')}${r.count.creds}</span>`; })()}</span><button class="lb" data-open="tpl">Change</button></div>` : `
+      ${pending ? `<div class="st-h"><b>Your sandbox setup</b><span>${S.an.state === 'running' ? 'Kaiden is reading your code to propose it…' : 'Choose a folder or a repository above: Kaiden proposes the setup from the code.'}</span></div>
+        <div class="setup sk ${S.an.state}"><div class="sg">Environment<span class="sp"></span><span class="fr">${S.an.state === 'running' ? ['reading the files', 'detecting the stack', 'estimating resources', 'choosing the image'][Math.min(S.an.step, 3)] + '…' : ''}</span></div>
+          ${[['box', 'Image', 46], ['zap', 'Add-ons', 62], ['sliders', 'Resources', 30]].map((r, k) => `<div class="sr"><span class="k">${I(r[0])}${r[1]}</span><div class="v"><span class="skb" style="width:${r[2]}%;animation-delay:${k * .12}s"></span></div><span></span><span></span></div>`).join('')}
+          <div class="sg">What the agent may reach</div>
+          ${[['folder', 'Files', 40], ['globe', 'Network', 55], ['key', 'Credentials', 22], ['tool', 'Tools', 34]].map((r, k) => `<div class="sr"><span class="k">${I(r[0])}${r[1]}</span><div class="v"><span class="skb" style="width:${r[2]}%;animation-delay:${.36 + k * .12}s"></span></div><span></span><span></span></div>`).join('')}
+        </div>` : det || (S.fine && S.kind === 'project') ? `<div class="st-h"><b>Your sandbox setup</b><span>${S.t === 'none' ? 'This is exactly what will start. Change any line.' : det ? `The ${tpl.name} sandbox template, adapted to your code. Change any line.` : `The ${tpl.name} sandbox template. Change any line: the template itself is not modified.`}</span><span class="sp"></span><a href="#" data-newtpl="1" data-project="${S.repo && S.kind !== 'none' ? S.repo : ''}">+ Create a sandbox template</a></div><div class="${S.an.fresh ? 'fresh' : ''}">${setupList(tpl, sug)}</div>` : `<div class="st-h"><b>Apply a sandbox template</b><span>Sets up the image, the tools and what the agent may reach</span><span class="sp"></span><a href="#" data-newtpl="1" data-project="${S.repo && S.kind !== 'none' ? S.repo : ''}">+ Create a sandbox template</a></div>
+      <div class="tlist">${quick.map(t => trow(t, t.id === sug)).join('')}
+        <button class="trow no-t sc-sandbox ${S.t === 'none' ? 'on' : ''}" data-t="none"><span class="si">${I('sliders')}</span><span class="tx"><b>No template</b><small>Start locked down and add only what this sandbox needs</small></span><span class="meta"></span><span class="ck">${I('check')}</span></button>
+        <button class="trow all" data-pick="tpl">${SEARCH}<span class="tx"><b>Browse all ${list.length} sandbox templates</b><small>Search, or filter by company, yours, this repository, built-in</small></span></button></div>`}
+`}
+      ${S.t === 'none' && !det && !(S.fine && S.kind === 'project') ? `<div class="custom">
+        <div class="cu-h">${I('sliders')}<b>Set it up here</b><span>Nothing is reachable until you add it. Acme company rules still apply.</span></div>
+        ${det ? '' : `<div class="cu-r"><span class="cu-k">${I('box')}Image</span><div class="seg">${IMAGES.map(im => `<button class="${C.image === im ? 'on' : ''}" data-img="${im}">${im}</button>`).join('')}</div></div>`}
+        <div class="cu-r"><span class="cu-k">${I('globe')}Network</span><div class="chips">${C.hosts.map(h => `<span class="chp on">${h}<button data-rmhost="${h}" title="Remove">${I('x')}</button></span>`).join('')}
+          ${(HOST_SUG[C.image] || []).concat(['github.com', 'api.stripe.com']).filter(h => !C.hosts.includes(h)).map(h => `<button class="chp add" data-host="${h}">+ ${h}</button>`).join('')}
+          <input class="chin" id="hostin" placeholder="add a host…"></div></div>
+        <div class="cu-r"><span class="cu-k">${I('key')}Credentials</span><div class="chips">${C.creds.map(n => `<span class="chp on">${n}<button data-cred="${n}" title="Remove">${I('x')}</button></span>`).join('')}<button class="chp add" data-pick="cred" data-ctx="custom">+ Add a credential</button></div></div>
+        <div class="cu-r"><span class="cu-k">${I('zap')}Tools</span><div class="chips">${C.tools.map(t => `<span class="chp on">${KD.kicon(t[0])}${t[1]}<button data-tool="${t[1]}" title="Remove">${I('x')}</button></span>`).join('')}<button class="chp add" data-pick="tool" data-ctx="custom">+ Add a tool</button></div></div>
+        <label class="chk ${C.save ? 'on' : ''}" id="savet"><i>${I('check')}</i>Save this setup as a sandbox template when the sandbox starts</label>
+      </div>` : ''}
+    
+    </div>
+    <div class="step ${agentReady() ? 'done' : ''}"><span class="num"><span>${num()}</span>${I('check')}</span>
+      <div class="st-h"><b>Agent</b>${agentReady() ? '' : '<em class="st-warn">Not signed in</em>'}<span>Who does the work inside the sandbox, and with which model</span></div>
+      ${agentList()}
+    </div>`;
+  bind();
+}
+function bind() {
+  const setRepo = window.setRepoG = repo => { if (repo === S.repo) return false; S.repo = repo; S.t = sugFor(S.repo); S.params = {}; S.rowOpen = null; S.ov = newOv(); S.tAdd = { added: [], removed: [] }; S.envImg = S.envSize = null; S.branch = autoBranch(); S.showAll = false; return true; };
+  document.querySelectorAll('[data-proj]').forEach(b => b.onclick = () => { pickProjectKind(b.dataset.proj); setRepo(b.dataset.proj); draw(true); });
+  document.querySelectorAll('[data-orig]').forEach(b => b.onclick = () => { S.orig = !S.orig; draw(false); });
+  document.querySelectorAll('[data-uti]').forEach(b => b.onclick = () => { S.useTplImg = b.dataset.uti === '1'; SIG.t = ''; draw(true); });
+  { const O = S.ov, again = () => { SIG.t = S.t; draw(true); };
+    const add = (sec, v) => { v = (v || '').trim(); if (!v) return; if (sec === 'tools') { const t = TOOL_SUG.find(x => x[1] === v); if (t) O.tools.push(t); } else if (!O[sec].includes(v)) { const k = sec + ':' + v; if (O.removed.includes(k)) O.removed = O.removed.filter(x => x !== k); else O[sec].push(v); } again(); };
+    document.querySelectorAll('[data-ovadd]').forEach(b => b.onclick = () => add(b.dataset.ovadd, b.dataset.v));
+    ['files', 'net'].forEach(sec => { const el = $('#ov-' + sec); if (el) el.onkeydown = e => { if (e.key === 'Enter' && el.value.trim()) { add(sec, el.value); const n = $('#ov-' + sec); if (n) n.focus(); } }; });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const k = b.dataset.rm, sec = k.split(':')[0], v = k.slice(sec.length + 1);
+      if (sec === 'equip' && O.tools.some(t => t[0] + t[1] === v)) O.tools = O.tools.filter(t => t[0] + t[1] !== v); else if (O[sec] && O[sec].includes(v)) { O[sec] = O[sec].filter(x => x !== v); delete O.mode[k]; } else O.removed.push(k); again(); });
+    document.querySelectorAll('[data-fmode]').forEach(b => b.onclick = () => { const k = b.dataset.fmode, base = (KD_B({ repo: S.repo, t: S.t, added: [] }, S.params).files.find(f => f.key === k) || {}).mode; if (b.dataset.v === (base || 'ro') ) delete O.mode[k]; else O.mode[k] = b.dataset.v; again(); });
+    document.querySelectorAll('[data-ovreset]').forEach(b => b.onclick = () => { S.ov = newOv(); again(); });
+    document.querySelectorAll('[data-ovsave]').forEach(b => b.onclick = () => KD.toast('Opens the template editor with this setup, ready to name and save')); }
+  document.querySelectorAll('#form [data-dest]').forEach(b => b.onclick = () => { S.dest = b.dataset.dest; draw(true); });
+  document.querySelectorAll('[data-fine]').forEach(b => b.onclick = () => { S.fine = b.dataset.fine === '1'; draw(false); });
+  document.querySelectorAll('[data-agq]').forEach(b => b.onclick = e => { if (e.target.closest('[data-pick],[data-agfix]')) return; if (S.agentSet && S.agent === b.dataset.agq) return; S.agent = b.dataset.agq; S.agentSet = true; S.agentPicked = true; const c = agentCfg(); S.model = c.model ? c.model[0] : null; draw(true); });
+  document.querySelectorAll('[data-agfix]').forEach(b => b.onclick = () => { S.agOk[S.agent] = true; KD.toast(`Signed in to <b>${S.agent}</b>`); draw(true); });
+  document.querySelectorAll('#form [data-row]').forEach(b => b.onclick = () => { S.rowOpen = S.rowOpen === b.dataset.row ? null : b.dataset.row; form(); });
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { const k = b.dataset.kind; S.kind = k;
+    if (k === 'project') { const r = MYPROJ.includes(S.repo) ? S.repo : MYPROJ[0]; pickProject(r); setRepo(r); }
+    else if (k === 'folder') { S.src = 'folder'; S.path = '~/Dev/acme/invoices-svc'; setRepo(repoOf(S.path)); analyze(); }
+    else if (k === 'new') { /* nothing chosen yet */ }
+    else if (k === 'git') { S.src = 'git'; S.url = 'https://github.com/acme/pricing-engine'; setRepo(repoOf(S.url)); analyze(); }
+    else { S.src = 'none'; setRepo(''); }
+    draw(true); });
+  document.querySelectorAll('[data-an]').forEach(b => { const a = b.dataset.an; if (a === 'image') b.onchange = () => { S.an.image = b.value; syncDet(); draw(true); }; else b.onclick = () => { if (a === 'edit') S.an.edit = !S.an.edit; if (a === 'redo') { S.an.key = ''; analyze(); } draw(); }; });
+  document.querySelectorAll('[data-addon]').forEach(b => b.onclick = () => { addonToggle(b.dataset.addon); draw(true); });
+  document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { if (isDet()) { S.an.size = b.dataset.size; syncDet(); } else S.envSize = b.dataset.size; draw(true); });
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const m = b.dataset.mode; if (m === 'projects') { S.mode = 'projects'; const r = MYPROJ.includes(S.repo) ? S.repo : MYPROJ[0]; pickProject(r); setRepo(r); } else { S.mode = 'other'; S.src = m; if (m === 'folder') S.path = '~/Dev/'; setRepo(m === 'none' ? '' : m === 'git' ? repoOf(S.url) : repoOf(S.path)); } draw(true); });
+  document.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { S.src = b.dataset.src; setRepo(S.src === 'none' ? '' : S.src === 'git' ? repoOf(S.url) : repoOf(S.path)); draw(true); });
+  document.querySelectorAll('[data-path]').forEach(b => b.onclick = () => { S.path = b.dataset.path; setRepo(repoOf(S.path)); draw(true); });
+  if ($('#path')) $('#path').onchange = e => { S.path = e.target.value; setRepo(repoOf(S.path)); analyze(); draw(true); };
+  if ($('#giturl')) $('#giturl').onchange = e => { S.url = e.target.value; setRepo(repoOf(S.url)); analyze(); draw(true); };
+  document.querySelectorAll('[data-x="browse"]').forEach(b => b.onclick = () => KD.toast('Opens the system folder picker'));
+  document.querySelectorAll('#form [data-t]').forEach(b => b.onclick = () => { S.t = b.dataset.t; S.params = {}; S.ov.removed = []; S.ov.mode = {}; S.tAdd = { added: [], removed: [] }; draw(true); });
+  const C = S.custom;
+  document.querySelectorAll('[data-img]').forEach(b => b.onclick = () => { C.image = b.dataset.img; draw(true); });
+  document.querySelectorAll('[data-host]').forEach(b => b.onclick = () => { C.hosts.push(b.dataset.host); draw(true); });
+  document.querySelectorAll('[data-rmhost]').forEach(b => b.onclick = () => { C.hosts = C.hosts.filter(h => h !== b.dataset.rmhost); draw(true); });
+  document.querySelectorAll('[data-cred]').forEach(b => b.onclick = () => { const n = b.dataset.cred; C.creds = C.creds.includes(n) ? C.creds.filter(x => x !== n) : C.creds.concat(n); draw(true); });
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { const t = TOOL_SUG.find(x => x[1] === b.dataset.tool); C.tools = C.tools.some(x => x[1] === t[1]) ? C.tools.filter(x => x[1] !== t[1]) : C.tools.concat([t]); draw(true); });
+  if ($('#hostin')) $('#hostin').onkeydown = e => { const v = e.target.value.trim(); if (e.key === 'Enter' && v && !C.hosts.includes(v)) { C.hosts.push(v); draw(true); $('#hostin').focus(); } };
+  if ($('#savet')) $('#savet').onclick = () => { C.save = !C.save; form(); preview(); };
+  document.querySelectorAll('#form [data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'src') S.openSrc = true; else S.openTpl = true; draw(true); });
+  document.querySelectorAll('#form [data-pick]').forEach(b => b.onclick = () => { PK.ctx = b.dataset.ctx || 'ov'; openPick(b.dataset.pick); });
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.params[b.dataset.p] = b.dataset.v; draw(true); });
+  document.querySelectorAll('#form [data-ag]').forEach(b => b.onclick = () => { S.agent = b.dataset.ag; const c = agentCfg(); S.model = c.model ? c.model[0] : null; draw(true); });
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.model = b.dataset.m; draw(true); });
+  document.querySelectorAll('[data-vault]').forEach(sl => sl.onchange = () => { S.vault[sl.dataset.vault] = sl.value; preview(); });
+  if ($('#branch')) $('#branch').oninput = e => { S.branch = e.target.value; preview(false); };
+  if ($('#sname')) $('#sname').oninput = () => preview(false);
+}
+/* D-72: what the user is about to do, shown in the right panel until there is a configuration to show */
+function fromCode() {
+  if (S.fine || !(S.kind === 'folder' || S.kind === 'git') || S.an.state !== 'done' || S.how) return '';
+  const P = PROFILES[S.an.prof];
+  return `<div class="lbl">Found in your code</div><div class="fyc"><div class="fyc-h">${I('check')}<b>${P.stack}</b><span>${P.lang} · ${P.pm}</span></div>
+    <div class="fyc-f">${P.files.map(f => `<span class="mono">${f}</span>`).join('')}</div>
+    <div class="fyc-n">${I('layers')}<span>Kaiden adds <b>${short()}</b> to your projects. Nothing is written to the ${S.src === 'git' ? 'repository' : 'folder'}.</span></div></div>`;
+}
+function howItWorks(fresh) {
+  const A = S.an, run = A.state === 'running', okA = !fresh && (S.kind === 'project' || S.kind === 'none' || A.state === 'done');
+  const kd = [['Reads your code', 'and proposes an image, add-ons and resources'], ['Suggests a starter template', 'that fits what it found'], ['Adds the folder to your projects', 'so the next sandbox is one click away'], ['Works on a new branch', 'your files stay as they are until you merge'], ['Builds the image and starts the agent', 'then opens its terminal']];
+  return `<div class="how">
+    <h4>What is a sandbox?</h4><p>An isolated machine where a coding agent works on your code. It can only change, read and reach what its configuration allows. Anything else is blocked, and Kaiden asks you.</p>
+    <div class="how-mapw" id="howmap"></div><p class="how-cap">This is how the panel shows a sandbox once your code is chosen: what it shares from <b>your machine</b>, the <b>sandbox</b> where the agent works, and what it may reach <b>outside</b>.</p>
+    <h4>What you do</h4><ol class="how-you"><li class="${fresh ? 'now' : 'ok'}"><b>Choose your code</b><small>${MYPROJ.length ? 'a project, ' : ''}a folder or a git repository</small></li><li class="${okA && !S.how ? 'now' : okA ? 'ok' : ''}"><b>Pick a ${FIRST ? 'starter' : 'sandbox'} template</b><small>what the agent may change, reach and use</small></li><li class="${S.agentSet && !fresh ? 'ok' : ''}"><b>Choose an agent</b><small>Claude Code, Codex, Gemini CLI…</small></li></ol>
+    <h4>What Kaiden does for you</h4><ul class="how-kd">${kd.map((x, k) => `<li class="${k === 0 && okA ? 'ok' : ''}">${k === 0 && run ? '<i></i>' : I(k === 0 && okA ? 'check' : 'zap')}<span><b>${x[0]}</b> ${x[1]}</span></li>`).join('')}</ul>
+    <p class="how-f">${I('info')}<span>You can review and change every detail before it starts, with <b>Configure advanced settings</b> in this panel.</span></p></div>`;
+}
+function preview(flash) {
+  const fresh = S.kind === 'new', pend = fresh || ((S.kind === 'folder' || S.kind === 'git') && S.an.state !== 'done' && !(CTX_TPL && !S.openTpl));
+  const tpl = KD.byId(S.t), r = eff(), cfg = agentCfg(), det = (S.kind === 'folder' || S.kind === 'git') && S.an.state === 'done' && !(CTX_TPL && !S.openTpl);
+  $('#pvh').innerHTML = `<div class="eyebrow">${I('shield')}Preview sandbox configuration</div><h2>${fresh ? 'New sandbox' : $('#sname') ? $('#sname').value : defSbName()}</h2><p>${fresh ? 'Nothing chosen yet' : S.src === 'none' ? 'Empty workspace' : (S.src === 'git' ? S.url.replace(/^https:\/\//, '') : S.path) + ' · ' + S.branch}${remote() ? ' · runs on ' + destOf()[1] : ''}</p>`;
+  $('#pvb').className = 'pv-b scroll' + (flash ? ' flash' : '') + (pend ? ' pend' : '');
+  /* D-85: the agent and what it can do come first; the template and what was found in the code follow */
+  $('#pvb').innerHTML = KD.sbConfig({ agent: TM || noAgent() ? '' : S.agent, icon: TM || noAgent() ? '' : agentIcon(S.agent), sub: TM ? 'Each sandbox chooses its agent when it starts' : noAgent() ? 'Not chosen yet' : S.model || 'Automatic model', emptyTitle: TM ? 'Chosen when a sandbox starts' : '', canTitle: TM ? 'What the agent can do in sandboxes from it' : '', r,
+      extra: r.clipped.length && KD.ent() ? ` <span class="scope sc-org" style="margin-left:4px">${I('lock')}${r.clipped.length} trimmed by company rules</span>` : '',
+      tplTitle: TM ? 'Based on' : '', tpl: S.t === 'none' ? [KD.scopeChip('sandbox', TM ? 'Nothing · starts closed' : 'None · set up here'), TM ? 'only the project folder' : S.custom.save ? 'saved as a template when it starts' : 'not linked to any template'] : [KD.scopeChip(tpl.scope, tpl.name), TM ? (S.link === 'extend' ? 'extended · gets its updates' : 'duplicated · independent copy') : 'v3 · stays linked'] })
+    + (fromCode() ? `<div class="pv-sec">${fromCode()}</div>` : '') + (S.fine || TM ? '' : `<button class="pv-help" data-how="1">${I('info')}How sandboxes work</button>`);
+  if (!S.fine && !TM && (pend || S.how)) { $('#pvb').innerHTML = (S.how && !pend ? `<button class="czback" data-how="0">${I('arrow')}Back to the preview</button>` : '') + howItWorks(fresh);
+    /* the same map component as the configuration view, filled with an example */
+    const ex = (k, v) => ({ k, v, src: 'builtin' });
+    KD.mapView($('#howmap'), { files: [{ label: 'your-code/', mode: 'rw', src: 'builtin' }, { label: '~/.gitconfig', mode: 'ro', src: 'builtin' }], net: [{ host: 'registry.npmjs.org', src: 'builtin' }, { host: 'github.com', src: 'builtin' }],
+      creds: [], equip: [ex('Image', 'built from your code')], tools: [ex('Skill', 'its tools')], clipped: [{ host: 'anything else', clip: { text: 'Blocked, and Kaiden asks you' } }] }, 'Your agent'); }
+  else if (pend) $('#bview').innerHTML = `<div class="pv-note">${I('zap')}<span>${fresh && TM ? 'Choose what the template is for: the preview follows.' : fresh ? 'Choose a folder, a git repository or a blank workspace: the preview follows.' : S.an.state === 'running' ? 'Analysing the code. The map appears as soon as the setup is proposed.' : 'The map appears once a folder or a repository is chosen.'}</span></div>`;
+  else if (det) { S.pvOpts = Object.assign(S.pvOpts || { view: 'map' }, { agent: noAgent() ? 'Your agent' : S.agent, short: S.repo ? short() : '', title: 'Sandbox map' }); KD.boundaryView($('#bview'), r, S.pvOpts); }
+  else KD.boundaryView($('#bview'), r, { agent: S.agent, short: S.repo ? short() : '', title: 'How it will be configured' });
+  const credOk = (tpl.creds || []).every(c => S.vault[c.name]), ready = credOk && agentReady() && !destBlocked() && !pend && !noAgent();
+  const pcfg = (KD_CFG[S.repo] || []);
+  if (S.saveCfg === null) S.saveCfg = QS.get('save') === '1' || (!FROM && !pcfg.length);
+  const defName = S.t === 'none' ? 'custom' : (KD.byId(S.t).name.split(' · ').pop().split(' ')[0] || 'dev').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!S.cfgName || S.cfgAuto) { S.cfgName = pcfg.some(c => c.name === defName) ? defName + '-2' : defName; S.cfgAuto = true; }
+  $('#pvf').className = 'pv-f' + (fresh ? ' fresh' : '');
+  $('#pvf').innerHTML = `<div class="savecfg ${S.saveCfg ? 'on' : ''}"><label class="chk ${S.saveCfg ? 'on' : ''}" id="sc"><i>${I('check')}</i>Add to the Start button of <b>${S.repo ? short() : 'No project'}</b></label>${S.saveCfg ? `<small>Listed as <b style="color:var(--kd-text-secondary)">${S.t === 'none' ? 'this setup' : KD.byId(S.t).name.split(' · ').pop()}</b>, the name of its sandbox template. Next time: one click, with this agent and model.</small>` : ''}</div>
+    <!-- D-77: 'Open in … when it's ready' removed for now; the sandbox opens when it is ready -->
+    <div class="lst ${ready ? 'ok' : 'no'}">${I(ready ? 'check' : 'info')}<span>${ready ? 'Ready to start' : `${fresh ? 'Choose your code first' : pend ? (S.an.state === 'running' ? 'Analysing the code…' : 'Choose a folder or a repository first') : noAgent() ? 'Choose an agent first' : destBlocked() ? 'A local folder cannot run on ' + destOf()[1] : credOk ? S.agent + ' is not signed in: sign in on the Agent line first' : 'A credential has no secret yet: add it in your Secret Vault'}`}</span></div>
+    <div class="lrow">${S.fine ? '' : `<button class="btn czb" data-fine="1" ${pend ? 'disabled' : ''}>${I('sliders')}Customize${ovCount() ? `<em class="czn">${ovCount()}</em>` : ''}</button>`}<button class="btn primary go" id="go" ${ready ? '' : 'disabled'}>${I('play')}Start sandbox<kbd>⌘↵</kbd></button></div>
+    <div class="cmd"><code>kdn start ${S.src === 'none' ? '--no-project' : S.src === 'git' ? '--git ' + S.url.replace(/^https:\/\//, '') : S.path}${S.t === 'none' ? ` --no-template${envDetected() ? ' --build-image' + onAddons().map(k => ' --addon ' + k.toLowerCase().split(' ')[0]).join('') : ' --image ' + S.custom.image.toLowerCase().replace(/ /g, ':')}${S.custom.hosts.map(h => ' --allow-host ' + h).join('')}${S.custom.creds.map(c => ' --credential ' + c).join('')}` : (envDetected() ? ' --build-image' + onAddons().map(k => ' --addon ' + k.toLowerCase().split(' ')[0]).join('') : '') + ' --template ' + S.t.replace(/^(repo|user|org|builtin)-/, '')}${ovCli()}${remote() ? ' --gateway ' + S.dest : ''} --agent ${S.agent.toLowerCase().split(' ')[0]}${S.model && S.agentPicked ? ' --model ' + S.model.toLowerCase().replace(/ /g, '-') : ''}${Object.entries(S.params).map(([k, v]) => ` --param ${k}=${v}`).join('')}</code></div>`;
+
+  $('#sc').onclick = () => { S.saveCfg = !S.saveCfg; preview(); };
+  if (TM) tmPreview();
+  if ($('#cfgn')) $('#cfgn').oninput = e => { S.cfgName = e.target.value; S.cfgAuto = false; };
+}
+/* one searchable picker for long lists: agents and sandbox templates */
+const PK = { kind: null, q: '', f: 'all' };
+function trow(t, suggested) {
+  const r = KD.resolve(t.id, { org: KD.ent() });
+  return `<button class="trow sc-${t.scope} ${S.t === t.id ? 'on' : ''}" data-t="${t.id}"><span class="si">${I(KD.SCOPES[t.scope].icon)}</span>
+    <span class="tx"><b>${t.name}${suggested ? '<em>Suggested</em>' : ''}</b><small>${t.desc}</small></span>
+    <span class="meta"><span title="Folders it can change">${I('folder')}${r.count.write}</span><span title="Hosts it can reach">${I('globe')}${r.count.hosts}</span><span title="Credentials it uses">${I('key')}${r.count.creds}</span>${r.clipped.length ? `<span style="color:var(--sc-org)" title="Removed by company rules">${I('lock')}${r.clipped.length}</span>` : ''}</span><span class="ck">${I('check')}</span></button>`;
+}
+const credOn = () => PK.ctx === 'custom' ? S.custom.creds : eff().creds.filter(c => c.name !== 'vertex-ai').map(c => c.name);
+const toolOn = () => PK.ctx === 'custom' ? S.custom.tools.map(t => t[1]) : eff().equip.filter(e => ['Skill', 'MCP', 'Knowledge'].includes(e.k)).map(e => e.v);
+function ovToggle(sec, v, key, has) { const O = S.ov; if (has) { if (sec === 'tools' ? O.tools.some(t => t[1] === v) : O[sec].includes(v)) O[sec] = O[sec].filter(x => (sec === 'tools' ? x[1] : x) !== v); else O.removed.push(key); }
+  else if (O.removed.includes(key)) O.removed = O.removed.filter(x => x !== key); else O[sec].push(sec === 'tools' ? TOOL_SUG.find(t => t[1] === v) : v); if (SIG) SIG.t = S.t; }
+function credToggle(n) { if (PK.ctx === 'custom') { const C = S.custom; C.creds = C.creds.includes(n) ? C.creds.filter(x => x !== n) : C.creds.concat(n); return; } ovToggle('creds', n, 'creds:' + n, credOn().includes(n)); }
+function toolToggle(n) { const t = TOOL_SUG.find(x => x[1] === n); if (PK.ctx === 'custom') { const C = S.custom; C.tools = C.tools.some(x => x[1] === n) ? C.tools.filter(x => x[1] !== n) : C.tools.concat([t]); return; } ovToggle('tools', n, 'equip:' + t[0] + t[1], toolOn().includes(n)); }
+function openPick(kind) {
+  /* D-102: these four are the shared pickers (assets/pickers.js), the same as in the template editor */
+  if (kind === 'addon') { const code = envDetected(), tn = KD.byId(S.t).name; return KD.pick.open({ kind, selected: addonList, toggle: addonToggle, detectedTitle: code ? 'Detected in ' + short() : 'From ' + tn,
+    detected: addonBase().map(k => ({ id: k, why: code ? addonWhy(k) : 'Included in ' + tn, tag: code ? 'detected' : 'template' })), onChange: () => draw(true) }); }
+  if (kind === 'cred' || kind === 'tool') return KD.pick.open({ kind, here: 'In this sandbox', sugTitle: 'For the hosts this sandbox reaches', selected: kind === 'cred' ? credOn : toolOn, toggle: kind === 'cred' ? credToggle : toolToggle, hosts: eff().net.map(n => n.host), onChange: () => draw(true) });
+  if (kind === 'image') { const P = PROFILES[S.an.prof];
+    return KD.pick.open({ kind, current: () => isDet() ? S.an.image : (S.envImg || tplImage(S.t)), suggested: P ? P.images.map(i => ({ v: i, sub: i === P.image ? 'Proposed by the analysis of ' + short() : 'Alternative for this stack' })) : [],
+      own: [{ v: 'Dockerfile', sub: 'Build from ' + (S.src === 'git' ? 'the repository' : short()) + '/Dockerfile · found in the code' }, { v: '.devcontainer/devcontainer.json', sub: 'Use the dev container already defined for this project' }],
+      choose: (v, src) => { if (!isDet()) { S.envImg = v; return; } S.an.image = v; S.useTplImg = false; S.an.imgSrc = src === 'Your own' ? 'Your own image' : src === 'Suggested' ? 'Suggested by the analysis' : src + ' image'; syncDet(); }, onChange: () => draw(true) }); } PK.kind = kind; PK.q = ''; PK.f = 'all'; $('#pick').classList.add('on'); pickDraw(); setTimeout(() => $('#pkq').focus(), 30); }
+function closePick() { $('#pick').classList.remove('on'); }
+function pickDraw() {
+  const q = PK.q.toLowerCase(), hit = s => s.toLowerCase().includes(q);
+  let head, body;
+  if (PK.kind === 'proj') {
+    head = 'Choose a project';
+    const rows = MYPROJ.filter(r => hit(r)), rec = RECENT_PJ.filter(r => rows.includes(r)).slice(0, 3), rest = rows.filter(r => !rec.includes(r)).sort();
+    const prow = r => { const n = r.split('/').pop(), pi = KD.projectInfo(r); return `<button class="pr ${S.repo === r ? 'on' : ''}" data-pproj="${r}"><span class="av2" style="--h:${hueOf(n)}" title="${KD.projectKindLabel(r)}">${KD.projectIcon(r)}</span><span class="tx"><b>${n}</b><small class="mono">${pi && pi.kind === 'git' ? pi.url.replace(/^https:\/\//, '') : (pi && pi.path) || (KD.projectKind(r) === 'git' ? 'github.com/' + r : '~/Dev/' + r)}</small></span><small class="pt2">${tplCount(r)}</small>${S.repo === r ? I('check') : ''}</button>`; };
+    body = (rec.length && !q ? `<div class="pg">Recent</div>` + rec.map(prow).join('') : '') + `<div class="pg">${q ? 'Matching projects' : 'All projects'}</div>` + (q ? rows : rest).map(prow).join('')
+      + `<div class="pk-foot">Not here? <button data-pkind="folder">${I('folder')}Use a folder</button><button data-pkind="git">${I('branch')}Use a git repository</button></div>`;
+  } else if (PK.kind === 'dest') {
+    head = 'Where should this sandbox run?';
+    const rows = DESTS.filter(d => hit(d[1] + d[2]));
+    body = ['This computer', 'Remote'].map(g => [g, rows.filter(d => d[3] === g)]).filter(g => g[1].length).map(g => `<div class="pg">${g[0] === 'Remote' ? 'Remote gateways' : g[0]}</div>` + g[1].map(d => `<button class="pr ${S.dest === d[0] ? 'on' : ''}" data-pdest="${d[0]}"><span class="ii">${I(d[0] === 'local' ? 'term' : 'globe')}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span>${d[0] !== 'local' && S.src === 'folder' ? '<small class="pt2">needs a git repository</small>' : ''}${S.dest === d[0] ? I('check') : ''}</button>`).join('')).join('')
+      + `<div class="pk-foot">${I('info')}<span>Remote gateways are added in Settings. A local folder can only be used on this computer.</span></div>`;
+  } else if (PK.kind === 'model') {
+    const cfg = agentCfg(), all = modelsFor(S.agent), usual = (cfg.model || []).filter(m => all.some(x => x[1] === m));
+    head = `Choose a model for ${S.agent} <span class="hsub">${all.length} available</span>`;
+    const mrow = (m, tag) => `<button class="pr ${S.model === m[1] ? 'on' : ''}" data-pmodel="${m[1]}"><span class="ii">${I(m[0] === 'On this computer' ? 'box' : 'layers')}</span><span class="tx"><b>${m[1]}</b><small>${m[2]}</small></span><small class="pt2">${tag || m[0]}</small>${S.model === m[1] ? I('check') : ''}</button>`;
+    const rows = all.filter(m => hit(m[0] + ' ' + m[1] + ' ' + m[2])), provs = [...new Set(rows.map(m => m[0]))];
+    body = (cfg.router && !q ? `<div class="pg">Automatic</div><button class="pr ${S.model ? '' : 'on'}" data-pmodel=""><span class="ii">${I('zap')}</span><span class="tx"><b>Automatic</b><small>${S.agent} chooses the model for each request</small></span>${S.model ? '' : I('check')}</button>` : '')
+      + (usual.length && !q ? `<div class="pg">Used with ${S.agent}</div>` + usual.map(n => mrow(all.find(x => x[1] === n), n === usual[0] ? 'usual' : 'recent')).join('') : '')
+      + provs.map(pv => `<div class="pg">${pv}</div>` + rows.filter(m => m[0] === pv && (q || !usual.includes(m[1]))).map(m => mrow(m)).join('')).filter(x => !/<\/div>$/.test(x)).join('')
+      + `<div class="pk-foot">${I('info')}<span>Only models ${S.agent} can use are listed.</span><span class="sp"></span><button data-agcfg="1">${I('sliders')}Configure agents</button></div>`;
+  } else if (PK.kind === 'agent') {
+    const REC = FIRST ? FOUND_AG : RECENT_AG, groups = [[FIRST ? 'Found on this computer' : 'Used recently', AGENTS.filter(a => REC.includes(a[0]))], ['Kaiden extensions', AGENTS.filter(a => !REC.includes(a[0]) && !a[2])], ['From your company', AGENTS.filter(a => a[2] === 'company')], ['Community', AGENTS.filter(a => a[2] === 'community')]];
+    head = 'Choose an agent';
+    const usualOf = a => a[1].router ? 'Automatic model' : a[1].model[0], nM = a => modelsFor(a[0]).length;
+    body = groups.map(g => [g[0], g[1].filter(a => hit(a[0] + ' ' + agentSub(a)))]).filter(g => g[1].length).map(g => `<div class="pg">${g[0]}</div>` + g[1].map(a => `<button class="pr ${S.agent === a[0] ? 'on' : ''}" data-pag="${a[0]}">${agentIcon(a[0], 'sm')}<span class="tx"><b>${a[0]}${agentReady(a[0]) ? '' : `<em class="agno">${AG_STATE[a[0]]}</em>`}</b><small>${FIRST ? (FOUND_AG.includes(a[0]) ? 'Installed · ' : 'Not installed · ') : a[0] === 'Claude Code' ? 'Your default · ' : RECENT_AG.includes(a[0]) ? 'Used recently · ' : ''}${S.agent === a[0] ? (S.model || 'Automatic model') : usualOf(a)}</small></span><small class="pt2">${nM(a)} model${nM(a) > 1 ? 's' : ''}</small>${S.agent === a[0] ? I('check') : ''}</button>`).join('')).join('')
+      + `<div class="pk-foot">${I('info')}<span>The agent starts with the model you last used with it.</span><span class="sp"></span><button data-agcfg="1">${I('sliders')}Configure agents</button></div>`;
+  } else {
+    const all = tplsFor(S.repo), F = [['all', 'All'], ['org', 'Company'], ['user', 'Mine'], ['repo', 'This repository'], ['builtin', 'Built-in']].filter(f => f[0] === 'all' || all.some(t => t.scope === f[0]));
+    head = `Apply a sandbox template<div class="pf">${F.map(f => `<button class="${PK.f === f[0] ? 'on' : ''}" data-pf="${f[0]}">${f[1]} <i>${f[0] === 'all' ? all.length : all.filter(t => t.scope === f[0]).length}</i></button>`).join('')}</div>`;
+    const rows = all.filter(t => (PK.f === 'all' || t.scope === PK.f) && hit(t.name + ' ' + t.desc));
+    body = ['org', 'user', 'repo', 'builtin'].map(sc => [sc, rows.filter(t => t.scope === sc)]).filter(g => g[1].length).map(g => `<div class="pg">${KD.SCOPES[g[0]].label}</div>` + g[1].map(t => trow(t, t.id === SUGGEST[S.repo])).join('')).join('')
+      + (!PK.q && PK.f === 'all' ? `<div class="pg">Or</div><button class="trow no-t sc-sandbox ${S.t === 'none' ? 'on' : ''}" data-t="none"><span class="si">${I('sliders')}</span><span class="tx"><b>No template</b><small>Start locked down and add only what this sandbox needs</small></span><span class="meta"></span><span class="ck">${I('check')}</span></button>` : '');
+  }
+  $('#pk').innerHTML = `<div class="pk-h"><b>${head}</b></div><div class="pk-s">${SEARCH}<input id="pkq" value="${PK.q}" placeholder="${PK.kind === 'cred' ? 'Search credentials or hosts…' : PK.kind === 'tool' ? 'Search skills, MCP servers and knowledge…' : PK.kind === 'agent' ? 'Search ' + AGENTS.length + ' agents…' : PK.kind === 'model' ? 'Search models or providers…' : PK.kind === 'dest' ? 'Search gateways…' : PK.kind === 'proj' ? 'Search ' + MYPROJ.length + ' projects by name or path…' : PK.kind === 'image' ? 'Search images, or paste an image reference…' : PK.kind === 'addon' ? 'Search ' + ADDONS.length + ' add-ons…' : 'Search sandbox templates…'}"><kbd>esc</kbd></div><div class="pk-b scroll">${body || '<div class="pk-e">Nothing matches.</div>'}</div>`;
+  $('#pkq').oninput = e => { PK.q = e.target.value; const pos = e.target.selectionStart; pickDraw(); $('#pkq').focus(); $('#pkq').setSelectionRange(pos, pos); };
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { PK.f = b.dataset.pf; pickDraw(); });
+  document.querySelectorAll('#pk [data-pdest]').forEach(b => b.onclick = () => { S.dest = b.dataset.pdest; closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-pmodel]').forEach(b => b.onclick = () => { S.model = b.dataset.pmodel || null; S.agentPicked = true; S.agentSet = true; closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-pagm]').forEach(b => b.onclick = e => { e.stopPropagation(); const v = b.dataset.pagm.split('|'); S.agent = v[0]; S.model = v[1]; S.agentPicked = true; closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-pag]').forEach(b => b.onclick = () => { const same = S.agent === b.dataset.pag; S.agentPicked = true; S.agentSet = true; S.agent = b.dataset.pag; if (same) { closePick(); draw(true); return; } const c = agentCfg(); S.model = c.model ? c.model[0] : null; closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-pimg]').forEach(b => b.onclick = () => { if (!isDet()) { S.envImg = b.dataset.pimg; closePick(); draw(true); return; } S.an.image = b.dataset.pimg; S.useTplImg = false; S.an.imgSrc = b.dataset.psrc === 'Your own' ? 'Your own image' : b.dataset.psrc === 'Suggested' ? 'Suggested by the analysis' : b.dataset.psrc + ' image'; syncDet(); closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-padd]').forEach(b => b.onclick = () => { addonToggle(b.dataset.padd); pickDraw(); draw(true); $('#pkq').focus(); });
+  document.querySelectorAll('#pk [data-pdone]').forEach(b => b.onclick = () => closePick());
+  document.querySelectorAll('#pk [data-ptog]').forEach(b => b.onclick = () => { (PK.kind === 'cred' ? credToggle : toolToggle)(b.dataset.ptog); pickDraw(); draw(true); $('#pkq').focus(); });
+  document.querySelectorAll('#pk [data-pgo]').forEach(b => b.onclick = () => KD.toast(b.dataset.pgo === 'vault' ? 'Opens <b>Settings › Secret Vault</b> in a new window. This sandbox stays as you left it, and a new credential shows up in this list.' : 'Opens <b>Settings › Tools</b> in a new window. This sandbox stays as you left it, and what you install shows up in this list.'));
+  document.querySelectorAll('#pk [data-pproj]').forEach(b => b.onclick = () => { pickProjectKind(b.dataset.pproj); window.setRepoG(b.dataset.pproj); closePick(); draw(true); });
+  document.querySelectorAll('#pk [data-pkind]').forEach(b => b.onclick = () => { closePick(); const k = document.querySelector(`[data-kind="${b.dataset.pkind}"]`); if (k) k.click(); });
+  const first = () => document.querySelector('#pk [data-pproj]'); $('#pkq').onkeydown = e => { if (e.key !== 'Enter') return; const f = PK.kind === 'proj' ? first() : PK.kind === 'image' ? document.querySelector('#pk [data-pimg]') : PK.kind === 'model' && PK.q ? document.querySelector('#pk [data-pmodel]') : null; if (f) f.click(); };
+  document.querySelectorAll('#pk [data-t]').forEach(b => b.onclick = () => { S.t = b.dataset.t; S.params = {}; S.ov.removed = []; S.ov.mode = {}; S.tAdd = { added: [], removed: [] }; closePick(); draw(true); });
+}
+$('#pick').onclick = e => { if (e.target.id === 'pick') closePick(); };
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('[data-how]'); if (h) { S.how = h.dataset.how === '1'; preview(false); } });
+document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('#pvf [data-fine]'); if (f) { S.fine = true; S.how = false; draw(false); document.querySelector('.left').scrollTop = 0; } });
+/* D-72: hovering a template row shows what is in it (same row component everywhere) */
+const TT = document.createElement('div'); TT.className = 'ttip'; document.body.appendChild(TT); let ttT = null, ttRow = null;
+function ttHtml(id) {
+  const t = KD.byId(id), r = KD.resolve(id, { org: KD.ent() }), nm = S.repo ? short() : '', live = a => a.filter(x => !x.clip), eq = k => r.equip.filter(e => e.k === k && !e.clip).map(e => e.v);
+  r.files = r.files.map(f => Object.assign({}, f, { label: nm ? f.path.replace('payments-api', nm) : f.path }));
+  const rw = live(r.files).filter(f => f.mode === 'rw').map(f => f.label || f.path), ro = live(r.files).filter(f => f.mode !== 'rw').map(f => f.label || f.path), hosts = live(r.net).map(n => n.host);
+  const row = (icon, k, v, none) => `<div class="tt-r"><span class="tt-k">${I(icon)}${k}</span><span class="tt-v">${v.length ? v.map(x => `<span class="mono">${x}</span>`).join('') : `<i>${none}</i>`}</span></div>`;
+  return `<div class="tt-h">${KD.scopeChip(t.scope)}<b>${t.name}</b></div><p>${t.desc || ''}</p>
+    ${row('box', 'Image', eq('Image').concat(eq('Size')), 'from your code')}${row('folder', 'Can change', rw, 'nothing')}${row('eye', 'Can read', ro, 'nothing more')}
+    ${row('globe', 'Can reach', hosts, 'nothing: the network is closed')}${row('key', 'Credentials', live(r.creds).map(c => c.name), 'none')}${row('tool', 'Tools', eq('Skill').concat(eq('MCP'), eq('Knowledge')), 'none')}
+    ${r.clipped.length ? `<div class="tt-n">${I('lock')}${r.clipped.length} item${r.clipped.length > 1 ? 's' : ''} removed by company rules</div>` : ''}<div class="tt-f">Everything else is blocked, and Kaiden asks you.</div>`;
+}
+document.addEventListener('mouseover', e => { const row = e.target.closest && e.target.closest('.trow[data-t]'); if (row === ttRow) return; ttRow = row; clearTimeout(ttT); TT.classList.remove('on'); if (!row || row.dataset.t === 'none') return;
+  ttT = setTimeout(() => { TT.innerHTML = ttHtml(row.dataset.t); const b = row.getBoundingClientRect(), w = 320, x = b.right + 12 + w < innerWidth ? b.right + 12 : Math.max(8, b.left - w - 12);
+    TT.style.left = x + 'px'; TT.style.top = Math.max(8, Math.min(b.top - 8, innerHeight - TT.offsetHeight - 12)) + 'px'; TT.classList.add('on'); }, 350); });
+document.addEventListener('mousedown', () => { clearTimeout(ttT); TT.classList.remove('on'); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-agcfg]')) { closePick(); KD.toast('Opens <b>Settings › Agents</b>: sign in, default agent, models and providers'); } });
+function draw(flash) { form(); preview(flash); }
+
+/* ---------- launch ---------- */
+/* bound once on the document: blurring a field redraws the panel, which must not swallow the click */
+document.addEventListener('mousedown', e => { const g = e.target.closest && e.target.closest('#go, [data-go]'); if (g && !g.disabled) { const u = $('#giturl'); e.preventDefault(); if (u && u.value !== S.url) { u.dispatchEvent(new Event('change')); setTimeout(launch, 40); } else launch(); } });
+function setRepoFromUrl() { S.repo = repoOf(S.url) || S.repo; }
+const isNewProj = () => (S.kind === 'folder' || S.kind === 'git') && !!S.repo && !MYPROJ.includes(S.repo);
+function launch() {
+  const tpl = KD.byId(S.t), name = $('#sname') ? $('#sname').value : defSbName(), model = S.model || agentCfg().router;
+  const img = envDetected() ? S.an.image : S.t === 'none' ? S.custom.image : (tpl.equip.find(e => e.k === 'Image') || { v: 'kaiden/base' }).v;
+  const steps = [
+    envDetected() ? ['Building the image', 'first time · ' + img, 2200, ['openshell-build-image --from ' + (S.src === 'git' ? S.url : S.path), 'FROM ' + img.split(' + ')[0], 'RUN ' + PROFILES[S.an.prof].install].concat(DET.addonsList.map(a => 'add-on: ' + a.v)).concat(['image built and cached for next time'])] : ['Preparing the image', img, 900, [`pull ${img}`, 'image ready']],
+    ['Creating the workspace', S.src === 'none' ? '~/workspace' : S.src === 'git' ? 'clone ' + S.repo : S.branch, 700, S.src === 'git' ? [`git clone ${S.url}`, `checkout -b ${S.branch}`] : S.src === 'none' ? ['created /workspace'] : [`git worktree add ${S.branch}`, `mounted ${S.path} → /workspace`]],
+    ...(isNewProj() ? [['Adding the project', short() + ' · ' + (S.src === 'git' ? S.url.replace(/^https:\/\//, '') : S.path), 400, [`project ${short()} added to Kaiden`, `nothing written to the ${S.src === 'git' ? 'repository' : 'folder'}`]]] : []),
+    ['Applying the boundary', S.t === 'none' ? 'set up here' : tpl.name, 600, ['landlock rules applied', 'network policy applied']],
+    ['Connecting credentials', Object.keys(S.vault).join(', ') || 'none', 500, Object.keys(S.vault).map(k => `credential ${k} → vault entry ${S.vault[k]}`)],
+    ['Checking Acme rules', 'rules v12', 400, ['company rules v12: ok']],
+    [`Starting ${S.agent}`, model, 800, [`exec ${S.agent.toLowerCase().split(' ')[0]} (${model})`]]].filter(x => KD.ent() || !/Acme rules/.test(x[0]));
+  /* demo: a git URL outside acme fails at clone */
+  const bad = S.src === 'git' && !/github\.com\/acme\//.test(S.url);
+  const fail = bad ? { at: 1, title: 'The repository could not be cloned', msg: `<span class="mono">${S.url}</span> was not found, or your <span class="mono">github</span> credential cannot read it. Check the URL, or attach a credential that has access.`, log: [`git clone ${S.url}`, 'fatal: repository not found (HTTP 404)'], fix: 'Edit the URL', close: 1, fixMsg: 'Fix the URL, then start again' } : null;
+  /* D-86: the first run goes on to the new sandbox, with the project Kaiden made for it */
+  if (FIRST) try { localStorage.setItem('kd-first-made', JSON.stringify({ n: name, repo: S.repo, kind: S.src, path: S.path, url: S.url, br: S.branch, t: S.t === 'none' ? 'builtin-scratch' : S.t, tname: S.t === 'none' ? '' : tpl.name, agent: S.agent, model })); } catch (e) { /* storage unavailable */ }
+  KD.startSandbox({ name, sub: `${S.src === 'none' ? 'Empty workspace' : S.repo + ' · ' + S.branch} · ${S.t === 'none' ? 'no template' : tpl.name} · ${S.agent}, ${model}${remote() ? ' · on ' + destOf()[1] : ''}`, agentImg: ICONED.includes(S.agent) ? agentImg(S.agent) : 'assets/kaiden-logo.png', steps, fail, open: FIRST ? 'st-sandbox.html?first=1&n=' + encodeURIComponent(name) : 'st-sandbox.html?n=payments-api',
+    onDone: () => {
+      if (S.t === 'none' && S.custom.save) setTimeout(() => KD.toast(`Saved <b>${name}</b> as a sandbox template in <b>My templates</b>`), 1600);
+      if (isNewProj() && !FIRST) setTimeout(() => KD.toast(`<b>${short()}</b> is now in your projects`), 600);
+      if (S.saveCfg) setTimeout(() => KD.toast(`Saved <b>${S.cfgName}</b> in ${S.repo ? short() : 'No project'}: next time, one click on the project page`), 600);
+    } });
+}
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && $('#go') && !$('#go').disabled) launch(); if (e.key === 'Escape') { closePick(); pmClose(); } /* D-84: single-letter shortcuts (A, M, P, R, T) removed for now, see future-capabilities.md */ });
+/* ---------- D-99: template mode ---------- */
+if (TM) { S.link = 'extend'; S.tScope = null; S.tname = ''; S.tdesc = ''; S.fromSb = null; S.agentSet = true;
+  const sb = QS.get('sb') && (window.KD_SB || []).find(x => x.n === QS.get('sb'));
+  if (sb) { S.fromSb = sb.n; if (sb.repo) { S.kind = 'project'; S.repo = sb.repo; S.src = 'folder'; S.path = '~/Dev/' + sb.repo; S.branch = autoBranch(); } S.t = sb.t; }
+  if (QS.get('base')) S.t = QS.get('base');
+  if (!QS.has('repo') && !sb && !QS.get('base')) { S.kind = 'new'; } }
+const tmSbs = () => (window.KD_SB || []).filter(x => x.repo && x.st !== 'stop').slice(0, 3);
+const tmScope = () => S.tScope || (S.repo && S.kind !== 'none' ? 'repo' : 'user');
+const tmName = () => S.tname || (S.fromSb ? S.fromSb.replace((S.repo || '').split('/').pop() + '-', '') : S.kind === 'none' ? 'my-template' : S.t !== 'none' && !(S.kind === 'folder' || S.kind === 'git') ? KD.byId(S.t).name.split(' · ').pop().toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'dev');
+const tmWhere = () => tmScope() === 'repo' ? `.kaiden/templates/${tmName()}.yaml in ${short()}` : tmScope() === 'org' ? 'Acme’s catalog, after review' : 'your templates, on this computer';
+function tmForm() {
+  const code = S.kind === 'folder' || S.kind === 'git', A = S.an, val = code ? (S.src === 'git' ? S.url : S.path) : '', running = code && !!val && A.state === 'running';
+  const done = S.kind === 'project' || S.kind === 'none' || (code && !!val && A.state === 'done');
+  const list = tplsFor(S.repo), sug = sugFor(S.repo), quick = done ? [KD.byId(S.t), list.find(t => t.id === sug)].concat(list).filter((t, k, a) => t && t.id !== 'none' && a.indexOf(t) === k).slice(0, 3) : [];
+  const hd = (title, hint, warn) => `<div class="st-h"><b>${title}</b>${warn ? `<em class="st-warn">${warn}</em>` : ''}${hint ? `<span>${hint}</span>` : ''}</div>`;
+  const sec = (cls, head, body) => `<div class="step ${cls}">${head}${body}</div>`;
+  const sb = S.fromSb && KD_SB.find(x => x.n === S.fromSb);
+  const n = S.repo ? short() : '';
+  const who = [['repo', 'branch', n ? `Everyone working on ${n}` : 'Everyone working on the project', n ? `Saved in the repository as <span class="mono">.kaiden/templates/${tmName()}.yaml</span>. Commit it to share it.` : 'Choose a project first', !n || S.kind === 'none'],
+    ['user', 'user', 'Only you', 'Saved in your templates, on this computer. Usable with any project.'],
+    ...(KD.ent() ? [['org', 'building', 'Everyone at Acme', 'Published to the company catalog after Platform review.']] : [])];
+  const whoRow = w => `<button class="trow ${tmScope() === w[0] ? 'on' : ''} ${w[4] ? 'off' : ''}" data-tscope="${w[0]}" ${w[4] ? 'disabled' : ''}><span class="si" style="color:var(--kd-text-muted)">${I(w[1])}</span><span class="tx"><b>${w[2]}</b><small>${w[3]}</small></span><span class="ck">${I('check')}</span></button>`;
+  $('#form').innerHTML = `<div class="hero"><h1>New sandbox template</h1><p>A template sets what the agent may change, reach and use. Choose what it is for and what it starts from; the panel on the right shows what sandboxes started from it will get.</p></div>
+    ${sec(done || val ? 'done' : '', hd('What is it for?', 'A project (Kaiden reads its files), a running sandbox (keeps what you approved there), or no project at all'), pjStep() + (sb ? `<div class="fromsb">${I('shield')}<span>Starts from <b>${sb.n}</b>: its setup, plus what you approved while working${sb.changes ? ` (<b>${sb.changes} changes</b>)` : ''}.</span><button class="lb" data-tsb="">Not from a sandbox</button></div>` : ''))}
+    ${done ? sec('done', hd('Start from a template', 'Optional. Extending one keeps your template linked to it: it gets its updates.'),
+        `<div class="tlist">${quick.map(t => trow(t, t.id === sug && !S.fromSb)).join('')}<button class="trow no-t ${S.t === 'none' ? 'on' : ''}" data-t="none"><span class="si" style="color:var(--kd-text-muted)">${I('box')}</span><span class="tx"><b>Start closed</b><small>Only the project folder. Add what the agent needs.</small></span><span class="ck">${I('check')}</span></button><button class="trow all" data-pick="tpl">${SEARCH}<span class="tx"><b>Browse all ${list.length} sandbox templates</b><small>Search, or filter by built-in, yours${KD.ent() ? ', company' : ''}</small></span></button></div>
+        ${S.t !== 'none' ? `<div class="lnkrow"><span>With ${KD.byId(S.t).name}:</span><div class="vsw"><button class="${S.link === 'extend' ? 'on' : ''}" data-tlink="extend">Extend · stays linked</button><button class="${S.link === 'copy' ? 'on' : ''}" data-tlink="copy">Duplicate · independent copy</button></div></div>` : ''}`)
+      : sec(running ? '' : 'ghost', hd('Start from a template', running ? 'Kaiden is reading the code to suggest one…' : 'Suggested once you have chosen what it is for'), '')}
+    ${sec(done ? 'done' : 'ghost', hd('Who can use it'), done ? `<div class="tlist">${who.map(whoRow).join('')}</div>` : '')}
+    ${sec(done ? 'done' : 'ghost', hd('Name it', 'How it appears in the template list and on the Start button'), done ? `<div class="tmname"><div class="fld"><label>Name</label><div class="inp">${I('layers')}<input id="tname" value="${tmName()}" spellcheck="false"></div></div><div class="fld"><label>What it is for <span class="muted">optional</span></label><div class="inp"><input id="tdesc" value="${S.tdesc}" placeholder="Day-to-day feature work against staging."></div></div></div>` : '')}`;
+  bind();
+  document.querySelectorAll('[data-tscope]').forEach(b => b.onclick = () => { S.tScope = b.dataset.tscope; draw(false); });
+  document.querySelectorAll('[data-tlink]').forEach(b => b.onclick = () => { S.link = b.dataset.tlink; draw(false); });
+  document.querySelectorAll('[data-tsb]').forEach(b => b.onclick = () => { S.fromSb = null; draw(false); });
+  const tn = $('#tname'), td = $('#tdesc'); if (tn) tn.oninput = () => { S.tname = tn.value; preview(false); }; if (td) td.oninput = () => { S.tdesc = td.value; };
+}
+function tmPreview() {
+  const code = S.kind === 'folder' || S.kind === 'git', fresh = S.kind === 'new', pend = fresh || (code && S.an.state !== 'done'), tpl = KD.byId(S.t), sc = tmScope();
+  $('#pvh').innerHTML = `<div class="eyebrow">${I('layers')}Preview sandbox template</div><h2>${fresh ? 'New sandbox template' : tmName()}</h2><p>${fresh ? 'Nothing chosen yet' : 'Saved in ' + tmWhere()}</p>`;
+  const ready = !pend && !!tmName();
+  $('#pvf').className = 'pv-f';
+  $('#pvf').innerHTML = `<div class="lst ${ready ? 'ok' : 'no'}">${I(ready ? 'check' : 'info')}<span>${ready ? 'Ready to create' : fresh ? 'Choose what it is for first' : S.an.state === 'running' ? 'Analysing the code…' : 'Give it a name'}</span></div>
+    <div class="lrow"><a class="btn czb ${pend ? 'dis' : ''}" href="st-editor.html?from=${S.fromSb ? 'sandbox' : S.t === 'none' ? 'scratch' : code ? 'repo' : 'extend'}" title="Every line, in the template editor: visual, form or YAML">${I('sliders')}Customize</a><button class="btn primary go" id="tgo" ${ready ? '' : 'disabled'}>${I('plus')}Create template</button></div>
+    <div class="cmd"><code>kdn template create ${tmName()}${S.fromSb ? ' --from-sandbox ' + S.fromSb : S.repo && S.kind !== 'none' ? ' --project ' + short() : ''}${S.t !== 'none' ? (S.link === 'extend' ? ' --extends ' : ' --copy-of ') + tpl.name.split(' · ').pop().toLowerCase().replace(/[^a-z0-9]+/g, '-') : ''} --scope ${sc === 'repo' ? 'repository' : sc === 'org' ? 'company' : 'me'}</code></div>`;
+  const g = $('#tgo'); if (g) g.onclick = () => { KD.toast(`Created <b>${tmName()}</b> in ${tmWhere()}`); setTimeout(() => location.href = 'st-templates.html', 900); };
+}
+
+draw(false);
+</script>
+</body>
+</html>

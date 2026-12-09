@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaiden — Project templates · mockup options</title>
+<link rel="stylesheet" href="assets/kaiden.css">
+<style>
+body { overflow: auto; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 56px 28px; }
+h1 { font-size: 30px; letter-spacing: -.02em; margin: 8px 0 10px; }
+.lead { color: var(--kd-text-secondary); font-size: 15px; max-width: 720px; margin-bottom: 30px; }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.o { display: block; padding: 20px; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.o:hover { border-color: var(--kd-accent); transform: translateY(-2px); }
+.o .l { width: 34px; height: 34px; border-radius: 9px; background: var(--kd-accent); color: var(--kd-on-accent); font-weight: 800; display: grid; place-items: center; margin-bottom: 14px; }
+.o h2 { font-size: 16px; margin-bottom: 6px; }
+.o p { color: var(--kd-text-secondary); margin-bottom: 12px; }
+.o ul { list-style: none; font-size: 12px; color: var(--kd-text-muted); }
+.o li { padding: 3px 0; } .o li b { color: var(--kd-text-secondary); font-weight: 600; }
+.legend { display: flex; gap: 8px; align-items: center; margin: 28px 0 10px; flex-wrap: wrap; color: var(--kd-text-muted); font-size: 12px; }
+.note { margin-top: 22px; padding: 14px 16px; color: var(--kd-text-secondary); }
+.note a { color: var(--kd-accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Kaiden · design exploration · Dec 2026</div>
+  <h1>Sandbox Templates</h1>
+  <h3 style="margin:0 0 6px">Round 2 · defining, creating and using a Sandbox Template</h3><p class="lead" style="margin-bottom:14px">The Project becomes the Sandbox Template. Gallery to browse (from option A), the boundary map as the editor (from option B).</p>
+  <div class="opts" style="margin-bottom:12px">
+    <a class="card o" href="st-sandboxes.html?project=acme%2Fpayments-api"><div class="l">0</div><h2>Project-centric navigation</h2><p>Orca-style sidebar: Needs you, All sandboxes, Templates, then projects with their sandboxes and a “+” to start one there. The project page is the main entry point.</p><ul><li><b>Try:</b> hover a project and use “+”; ⌘K; collapse the sidebar; “Start a sandbox” cards</li></ul></a>
+    <a class="card o" href="st-sandboxes.html"><div class="l">1</div><h2>Sandboxes list + details</h2><p>Table grouped by status with a side panel; opening a sandbox shows its terminal session with the information in a collapsible right panel.</p><ul><li><b>Try:</b> select rows; switch the panel view; “Details”</li></ul></a>
+    <a class="card o" href="st-new-sandbox.html"><div class="l">2</div><h2>New sandbox</h2><p>Project → template → agent → credentials, with a live preview of how it will be configured, then a start sequence.</p><ul><li><b>Try:</b> change project, template or agent; switch “API environment”; press Start (or ⌘↵)</li></ul></a>
+    <a class="card o" href="st-templates.html"><div class="l">3</div><h2>Templates list</h2><p>Dense list with scope tabs, search and a preview panel. Replaces the card gallery.</p><ul><li><b>Try:</b> select rows; search “github”; “New template”</li><li><a href="st-templates-cards.html" style="color:var(--kd-accent)">Previous card version</a></li></ul></a>
+  </div>
+  <div class="opts" style="margin-bottom:36px;grid-template-columns:repeat(2,1fr)">
+    <a class="card o" href="st-editor.html?from=repo"><div class="l">4</div><h2>Template editor</h2><p>One editor, four doors: repo files, a sandbox, another template, scratch.</p><ul><li><b>Try:</b> switch doors; untick a detection; add a host; add <span class="mono">~/.ssh</span>; Parameters and File tabs</li></ul></a>
+    <a class="card o" href="st-map-scale.html"><div class="l">5</div><h2>Boundary map at scale</h2><p>67 items instead of 11: groups by purpose, one wire per group, filters, list view.</p><ul><li><b>Try:</b> open a group; “Uses a credential”; search “acme”; switch Map / List and Small / Large</li></ul></a>
+  </div>
+  <h3 style="margin:0 0 6px">Round 1 · three directions for the boundary UX</h3>
+  <p class="lead">Three ways to start a sandbox from a template and understand its boundary. All use the same scenario — repository <span class="mono">acme/payments-api</span>, Acme company rules, and a developer with personal defaults — so they can be compared side by side. Everything is clickable.</p>
+  <div class="opts">
+    <a class="card o" href="option-a-gallery.html"><div class="l">A</div><h2>Gallery + Passport</h2><p>Pick a template card, read its boundary passport, start.</p><ul><li><b>Try:</b> select “payments-api · release” or “My Node setup” to see company rules trim a request</li><li><b>Try:</b> hover a passport row and remove it</li></ul></a>
+    <a class="card o" href="option-b-map.html"><div class="l">B</div><h2>Boundary Map</h2><p>The sandbox as a walled space between your machine and the outside.</p><ul><li><b>Try:</b> click any folder or host</li><li><b>Try:</b> switch to “Running” and allow <span class="mono">sentry.io</span></li><li><b>Try:</b> toggle the “Decided by” chips</li></ul></a>
+    <a class="card o" href="option-c-layers.html"><div class="l">C</div><h2>Launch sentence + Layers</h2><p>One editable sentence to start; a grid showing which scope contributes what.</p><ul><li><b>Try:</b> change the template inside the sentence</li><li><b>Try:</b> hover the right-hand column, click to remove</li><li><b>Try:</b> switch off “my defaults”</li></ul></a>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="card note">Objects, scopes, merge rules and UX principles are in <a href="../project-templates-spec.md">project-templates-spec.md</a>. Why each choice was made: <a href="../decisions.md">decisions.md</a>. Look and feel follows <span class="mono">openkaiden/mockups</span> (dark theme tokens, sidebar, status bar).</div>
+</div>
+<script src="assets/shell.js"></script>
+<script>
+document.getElementById('legend').innerHTML = 'Scope colours used in all three:' + ['org', 'repo', 'user', 'builtin', 'sandbox'].map(s => KD.scopeChip(s, KD.SCOPES[s].label + ' — ' + KD.SCOPES[s].long)).join('');
+</script>
+</body>
+</html>
